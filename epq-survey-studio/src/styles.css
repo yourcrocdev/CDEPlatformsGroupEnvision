@@ -262,3 +262,4 @@ body { background:var(--workspace-page,#f5f8f6); color:var(--workspace-ink,#3034
 @media(max-width:480px) {.theme-grid{grid-template-columns:1fr;}}
 
 .builder-section{border-top:1px solid var(--workspace-border);padding:18px 0}.builder-section h2{font-size:17px;margin:0}.builder-section>label{display:block;font-size:12px}.builder-section>label input{width:100%;margin:6px 0}.section-order{display:flex;gap:6px;margin:6px 0 12px}.question-navigation{max-height:none}.session-cancel{margin:12px 8px 0 0}
+.question-navigation{position:static}.question-navigation .question-list{max-height:none;overflow:visible}
