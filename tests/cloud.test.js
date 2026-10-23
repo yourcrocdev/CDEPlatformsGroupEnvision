@@ -49,3 +49,13 @@ test('the default browser transport keeps the native fetch receiver',async()=>{
   globalThis.fetch=function(){assert.equal(this,globalThis);return Promise.resolve(Response.json({study:null,revision:null}));};
   try {const client=new CloudDraft();assert.equal((await client.load()).revision,null);}finally{globalThis.fetch=original;}
 });
+import {storageRevision} from '../lib/revision.js';
+import {interfaceTheme,interfaceText} from '../epq-survey-studio/src/appearance.js';
+test('compressed download ETags use the same revision as conditional storage writes',()=>{
+  assert.equal(storageRevision('W/"abc123"'),'"abc123"');assert.equal(storageRevision('"abc123"'),'"abc123"');
+});
+test('workspace text and colour settings validate and round trip',()=>{
+  const customised={...study,ui:{menuOverview:'Home',appName:'Research'},theme:{primary:'#008638'}};
+  validateDraft(customised);assert.equal(interfaceText(customised).menuOverview,'Home');assert.equal(interfaceTheme(customised).primary,'#008638');
+  assert.throws(()=>validateDraft({...study,theme:{primary:'url(evil)'}}));assert.equal(interfaceTheme({theme:{primary:'invalid'}}).primary,'#008638');
+});
