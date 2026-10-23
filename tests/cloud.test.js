@@ -44,3 +44,8 @@ test('failed cloud writes never advance the saved revision',async()=>{
 test('response CSV preserves refusal codes and neutralises formulas',()=>{
   const csv=responseCSV({...record,answers:{ATT01:97,ATT02:'=1+1'}});assert.ok(csv.includes('"97"'));assert.ok(csv.includes('"\'=1+1"'));
 });
+test('the default browser transport keeps the native fetch receiver',async()=>{
+  const original=globalThis.fetch;
+  globalThis.fetch=function(){assert.equal(this,globalThis);return Promise.resolve(Response.json({study:null,revision:null}));};
+  try {const client=new CloudDraft();assert.equal((await client.load()).revision,null);}finally{globalThis.fetch=original;}
+});

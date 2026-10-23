@@ -1,5 +1,5 @@
 export class CloudDraft {
-  constructor(fetcher=fetch) {this.fetcher=fetcher;this.revision=null;this.conflict=false;this.queue=Promise.resolve();}
+  constructor(fetcher=(...args)=>globalThis.fetch(...args)) {this.fetcher=fetcher;this.revision=null;this.conflict=false;this.queue=Promise.resolve();}
   async load() {const response=await this.fetcher('/api/workspace',{cache:'no-store'});const body=await response.json();if(!response.ok)throw new Error(body.error??'Could not load the cloud draft.');this.revision=body.revision;return body;}
   save(study) {
     const snapshot=structuredClone(study);
