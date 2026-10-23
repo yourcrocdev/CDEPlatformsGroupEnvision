@@ -2,6 +2,7 @@ import { ownerId, json, apiError, readJSON } from '../../../lib/api.js';
 import { readPrivate, writePrivate, listInterviews } from '../../../lib/cloud-storage.js';
 import { validSessionId } from '../../../lib/cloud-schema.js';
 import { saveInterview } from '../../../lib/workspace-store.js';
+import { storageRevision } from '../../../lib/revision.js';
 export const dynamic='force-dynamic';
 export async function GET(request) {
   try {
@@ -14,5 +15,5 @@ export async function GET(request) {
   }catch(error){return apiError(error);}
 }
 export async function POST(request) {
-  try {const id=await ownerId(request,true);const body=await readJSON(request);if(!validSessionId(body?.id))return json({error:'Invalid interview ID.'},400);return json(await saveInterview(readPrivate,writePrivate,`owners/${id}/interviews/${body.id}.json`,body));}catch(error){return apiError(error);}
+  try {const id=await ownerId(request,true);const input=await readJSON(request),body=input.record??input;if(!validSessionId(body?.id))return json({error:'Invalid interview ID.'},400);const path=`owners/${id}/interviews/${body.id}.json`;if(!await readPrivate(path)){const draft=await readPrivate(`owners/${id}/drafts/${body.id}.json`);if(draft&&draft.revision!==storageRevision(input.draftRevision??null))return json({error:'The interview draft changed before submission. Your device responses are kept for recovery.'},409);}return json(await saveInterview(readPrivate,writePrivate,path,body));}catch(error){return apiError(error);}
 }

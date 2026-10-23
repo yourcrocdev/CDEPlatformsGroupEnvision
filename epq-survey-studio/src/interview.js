@@ -6,20 +6,33 @@ import { submitted } from './sync.js';
 import { sectionScript } from './interviewer-script.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export function launchInterview(container, definition, onExit, onComplete, {practice=false}={}) {
-  const study = structuredClone(definition);
+export function launchInterview(container, definition, onExit, onComplete, {practice=false,resume=null,onCheckpoint}={}) {
+  const study = structuredClone(resume?.study??definition);
+  practice=resume?.isTest??practice;
+  const sessionId=resume?.id??crypto.randomUUID(),startedAt=resume?.startedAt??new Date().toISOString();
   const copy = wording(study);
-  let answers = {}, phase = 'interviewer', index = 0;
+  let answers = structuredClone(resume?.answers??{}), phase = resume?.phase??'interviewer', index = resume?.index??0;
+  let captureCurrent=()=>null,saveTimer,closed=false,lastSignature,lastSnapshot,saveSequence=0;
+  let restoredInput=resume?.input;
+  const showDraftStatus=message=>{const el=container.querySelector('#session-draft-status');if(el)el.textContent=message;};
+  async function checkpoint(remote=true){if(closed||phase==='complete')return {};const input=captureCurrent();const payload={id:sessionId,startedAt,study,answers,phase,index,isTest:practice,input};const signature=JSON.stringify(payload);if(signature!==lastSignature){lastSignature=signature;lastSnapshot={...structuredClone(payload),updatedAt:new Date().toISOString()};}const sequence=++saveSequence;try{if(!onCheckpoint)throw new Error('Interview draft saving is not connected.');const result=await onCheckpoint(lastSnapshot,remote);if(sequence===saveSequence&&!closed)showDraftStatus(result.queued?(result.conflict?'Another device changed this draft. Your device copy is kept.':remote?'Saved on this device — waiting for CDESync.':'Saved on this device — draft sync pending.'):'Draft saved to CDESync - '+new Date(result.savedAt).toLocaleString('en-GB'));return result;}catch(error){showDraftStatus(error.message);throw error;}}
+  function schedule(){checkpoint(false).catch(()=>{});clearTimeout(saveTimer);saveTimer=setTimeout(()=>checkpoint().catch(()=>{}),2000);}
+  const onOnline=()=>checkpoint().catch(()=>{}),onPageHide=()=>checkpoint(false).catch(()=>{});
+  const interval=setInterval(()=>checkpoint().catch(()=>{}),15000);
+  window.addEventListener('online',onOnline);window.addEventListener('pagehide',onPageHide);
+  function stop(){closed=true;clearTimeout(saveTimer);clearInterval(interval);window.removeEventListener('online',onOnline);window.removeEventListener('pagehide',onPageHide);}
+  function exit(){stop();onExit();}
   const list = () => visibleQuestions(study, answers).filter(q => Boolean(q.privateMode) === (phase === 'participant'));
   const brand = '<header class="session-brand"><img src="./assets/cde-brand.png" alt="CDE Platforms Group — Publishing what counts"></header>';
   const draw = (heading, body) => {
     container.innerHTML = `${brand}<main class="session-wrap"><div class="session-label">${practice?'Practice · ':''}${escape(phase === 'interviewer' ? copy.interviewerPart : phase === 'participant' ? copy.participantPart : copy.questionnaire)}</div><h1>${heading}</h1>${body}</main>`;
+    if(phase!=='complete'){const status=document.createElement('p');status.id='session-draft-status';status.className='muted small';status.setAttribute('role','status');status.textContent='Interview in progress · not submitted';container.querySelector('.session-wrap').append(status);}
     container.querySelector('h1')?.setAttribute('tabindex', '-1');
     container.querySelector('h1')?.focus();
   };
   const finish = (message = copy.completionMessage, status='completed') => {
-    phase='complete';
-    const record={id:crypto.randomUUID(),completedAt:new Date().toISOString(),status,isTest:practice,study:structuredClone(study),answers:status==='declined'?{}:responseRecord(study,answers)};
+    stop();phase='complete';
+    const record={id:sessionId,completedAt:new Date().toISOString(),status,isTest:practice,study:structuredClone(study),answers:status==='declined'?{}:responseRecord(study,answers)};
     draw(escape(copy.completionTitle),`<div class="panel"><p>${escape(message)}</p><p id="session-save-state" role="status">Saving this interview… Keep this page open.</p><p>${escape(copy.returnDevice)}</p><div class="footer-actions"><button class="button" id="session-retry" hidden>Retry save</button><button class="button primary" id="session-exit" disabled>${escape(copy.exit)}</button></div></div>`);
     const submit=async()=>{
       container.querySelector('#session-retry').hidden=true;
@@ -32,22 +45,25 @@ export function launchInterview(container, definition, onExit, onComplete, {prac
       }catch(error){container.querySelector('#session-save-state').textContent='The interview could not be kept on this device. Keep this page open and retry. '+error.message;container.querySelector('#session-retry').hidden=false;}
     };
     container.querySelector('#session-retry').onclick=submit;
-    container.querySelector('#session-exit').onclick=onExit;
+    container.querySelector('#session-exit').onclick=exit;
     submit();
   };
   const handover = () => {
-    phase = 'handover';
+    phase = 'handover';captureCurrent=()=>null;
     draw(escape(copy.handoverTitle), `<div class="panel"><h2>${escape(copy.readAloud)}</h2><p class="preserve-lines">${escape(copy.handoverIntro)}</p><p class="preserve-lines">${escape(copy.handoverPrivacy)}</p><div class="researcher-note preserve-lines">${escape(copy.handoverNote)}</div><div class="footer-actions"><button class="button" id="session-decline">${escape(copy.handoverDecline)}</button><button class="button primary" id="session-ready">${escape(copy.handoverReady)}</button></div></div>`);
     const visible=new Set(visibleQuestions(study,answers));
     for(const section of study.sections){if(!section.interviewerScript?.trim()||!section.questions.some(q=>q.privateMode&&visible.has(q)))continue;const panel=document.createElement('section');panel.className='panel interviewer-script';const title=document.createElement('h2');title.textContent='Interviewer script · '+section.title;const body=document.createElement('p');body.className='preserve-lines';body.textContent=section.interviewerScript;panel.append(title,body);container.querySelector('#session-ready').closest('.panel').before(panel);}
-    container.querySelector('#session-decline').onclick = () => finish(copy.declined,'partial');
+    container.querySelector('#session-decline').textContent='Save and return to dashboard';
+    container.querySelector('#session-decline').onclick = async () => {try{await checkpoint();exit();}catch{}};
     container.querySelector('#session-ready').onclick = () => { phase = 'participant'; index = 0; render(); };
+    schedule();
   };
   function render() {
     const questions = list();
     if (index >= questions.length) { if (phase === 'interviewer' && visibleQuestions(study, answers).some(q => q.privateMode)) handover(); else finish(); return; }
     const q = questions[index];
     const script=phase==='interviewer'?sectionScript(study,q):'';
+    captureCurrent=()=>null;
     const saved = answers[q.code];
     const options = responseOptions(study, q);
     const codeValue = Array.isArray(saved) ? saved.join(', ') : q.type === 'text' ? saved === 97 ? '97' : '' : saved ?? '';
@@ -81,17 +97,21 @@ export function launchInterview(container, definition, onExit, onComplete, {prac
       index++; render();
     };
     container.querySelector('#session-back').onclick = () => { try { answers[q.code] = read(); } catch (error) { container.querySelector('#session-error').textContent = error.message; return; } index--; render(); };
-    const partial = document.createElement('button');partial.className='button session-cancel';partial.textContent='Save to CDESync';
-    partial.onclick=()=>{try{answers[q.code]=read();finish('This interview ended before all questions were answered.','partial');}catch(error){container.querySelector('#session-error').textContent=error.message;}};
-    container.querySelector('#session-form').after(partial);
-    if(phase==='participant'){const cancel=document.createElement('button');cancel.className='button session-cancel';cancel.id='session-cancel';cancel.textContent=copy.cancel;partial.after(cancel);}
-    container.querySelector('#session-cancel')?.addEventListener('click', () => {if(confirm('End this interview and save the responses entered so far as a partial response?'))partial.click();});
+    if(restoredInput?.questionCode===q.code){const input=restoredInput;const code=container.querySelector('#session-code'),text=container.querySelector('#session-text'),refusal=container.querySelector('#session-refusal');if(code)code.value=input.code;if(text)text.value=input.text;if(refusal)refusal.checked=input.refusal;container.querySelectorAll('[name="session-answer"]').forEach(el=>el.checked=input.selected.includes(el.value));}restoredInput=null;
+    captureCurrent=()=>{try{answers[q.code]=read();}catch{}return {questionCode:q.code,code:container.querySelector('#session-code')?.value??'',text:container.querySelector('#session-text')?.value??'',refusal:container.querySelector('#session-refusal')?.checked??false,selected:[...container.querySelectorAll('[name="session-answer"]:checked')].map(el=>el.value)};};
+    const save=document.createElement('button');save.className='button session-cancel';save.textContent='Save to CDESync';save.onclick=()=>checkpoint().catch(()=>{});container.querySelector('#session-form').after(save);
+    if(phase==='participant'){const cancel=document.createElement('button');cancel.className='button session-cancel';cancel.id='session-cancel';save.after(cancel);}
+    const pause=container.querySelector('#session-cancel');pause.textContent='Save and return to dashboard';pause.onclick=async()=>{try{await checkpoint();exit();}catch{}};
+    container.querySelector('#session-form').addEventListener('input',schedule);
     container.querySelectorAll('[name="session-answer"]').forEach(input => input.onchange = () => {
-      if (q.type !== 'multi' || !input.checked) return;
+      if (q.type !== 'multi' || !input.checked) {schedule();return;}
       container.querySelectorAll('[name="session-answer"]').forEach(other => { if (other !== input && (input.value === '97' || other.value === '97')) other.checked = false; });
+      schedule();
     });
+    schedule();
   }
   const errors = studyProblems(study);
-  if (errors.length) { alert(errors.join('\n')); onExit(); return; }
-  render();
+  if (errors.length) { alert(errors.join('\n')); exit(); return; }
+  if(phase==='handover')handover();else render();
+  return stop;
 }
