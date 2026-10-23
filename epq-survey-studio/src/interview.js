@@ -2,6 +2,7 @@ import { responseRecord } from './engine.js';
 import { wording, responseOptions, studyProblems } from './study-tools.js';
 import { parseResponseCodes } from './response-codes.js';
 import { visibleQuestions } from './engine.js';
+import { submitted } from './sync.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export function launchInterview(container, definition, onExit, onComplete, {practice=false}={}) {
@@ -24,10 +25,10 @@ export function launchInterview(container, definition, onExit, onComplete, {prac
       container.querySelector('#session-save-state').textContent='Saving this interview… Keep this page open.';
       try {
         if(!onComplete)throw new Error('Cloud saving is not connected.');
-        await onComplete(record);answers={};
-        container.querySelector('#session-save-state').textContent=copy.demoNotice;
+        const result=await onComplete(record);answers={};
+        container.querySelector('#session-save-state').textContent=result.queued?'Saved on this device — waiting for CDESync. Reconnect and open this workspace to submit.':submitted(result.savedAt??new Date());
         container.querySelector('#session-exit').disabled=false;
-      }catch(error){container.querySelector('#session-save-state').textContent='The interview has not been saved. Keep this page open and retry. '+error.message;container.querySelector('#session-retry').hidden=false;}
+      }catch(error){container.querySelector('#session-save-state').textContent='The interview could not be kept on this device. Keep this page open and retry. '+error.message;container.querySelector('#session-retry').hidden=false;}
     };
     container.querySelector('#session-retry').onclick=submit;
     container.querySelector('#session-exit').onclick=onExit;
@@ -75,7 +76,11 @@ export function launchInterview(container, definition, onExit, onComplete, {prac
       index++; render();
     };
     container.querySelector('#session-back').onclick = () => { try { answers[q.code] = read(); } catch (error) { container.querySelector('#session-error').textContent = error.message; return; } index--; render(); };
-    container.querySelector('#session-cancel')?.addEventListener('click', () => { answers = {}; onExit(); });
+    const partial = document.createElement('button');partial.className='button session-cancel';partial.textContent='Save to CDESync';
+    partial.onclick=()=>{try{answers[q.code]=read();finish('This interview ended before all questions were answered.','partial');}catch(error){container.querySelector('#session-error').textContent=error.message;}};
+    container.querySelector('#session-form').after(partial);
+    if(phase==='participant'){const cancel=document.createElement('button');cancel.className='button session-cancel';cancel.id='session-cancel';cancel.textContent=copy.cancel;partial.after(cancel);}
+    container.querySelector('#session-cancel')?.addEventListener('click', () => {if(confirm('End this interview and save the responses entered so far as a partial response?'))partial.click();});
     container.querySelectorAll('[name="session-answer"]').forEach(input => input.onchange = () => {
       if (q.type !== 'multi' || !input.checked) return;
       container.querySelectorAll('[name="session-answer"]').forEach(other => { if (other !== input && (input.value === '97' || other.value === '97')) other.checked = false; });
