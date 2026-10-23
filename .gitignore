@@ -1,3 +1,7 @@
 *.log
 node_modules/
 epq-survey-studio/workspace-preview.png
+epq-survey-studio/dist/
+.next/
+.env*
+.vercel/

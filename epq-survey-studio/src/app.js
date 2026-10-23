@@ -2,7 +2,7 @@ import { launchInterview } from './interview.js';
 import { initialStudy, flattenQuestions, createEmptyQuestion, routingDescription } from './questionnaire.js';
 import { wordingFields, wording, responseOptions, studyProblems, importStudy, loadDraft, codebookCSV } from './study-tools.js';
 
-const app = document.querySelector('#app');
+export function mountWorkspace(app) {
 const restored = loadDraft(localStorage);
 const state = { study: restored.study, tab: 'questions', selected: 0, history: [], future: [], message: restored.warning ?? (restored.savedAt ? 'Draft restored from this device' : 'New draft'), filter: '' };
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -23,7 +23,7 @@ function download(name, content, type) {
 const button = (action, text, extra = '') => `<button class="button" type="button" data-action="${action}" ${extra}>${text}</button>`;
 function render() {
   state.selected = Math.max(0, Math.min(state.selected, qs().length - 1));
-  app.innerHTML = `<header class="brand-banner"><img src="./assets/cde-brand.png" alt="CDE Platforms Group — Publishing what counts"><span id="save-status" role="status">${esc(state.message)}</span></header><div class="app-shell"><aside class="sidebar"><div class="brand">Survey workspace</div><div class="study-name">${esc(state.study.title)}</div><nav class="nav" aria-label="Workspace">${[['questions','Questions'],['study','Study details'],['wording','Screen wording'],['codebook','Codebook'],['checks','Check questionnaire']].map(([id,label])=>`<button data-tab="${id}" class="${state.tab===id?'active':''}">${label}</button>`).join('')}</nav><div class="sidebar-bottom"><button class="button primary" data-action="run">Try interview</button><p class="muted small">Questionnaires save on this device. Interview answers are discarded when the session ends.</p></div></aside><main class="content"><div class="workspace-toolbar"><div>${button('undo','Undo',state.history.length?'':'disabled')} ${button('redo','Redo',state.future.length?'':'disabled')}</div><div>${button('json','Download JSON')} ${button('import','Import JSON')} ${button('csv','Export codebook')}</div></div><input type="file" id="import-file" accept=".json,application/json" hidden>${current()}</main></div>`;
+  app.innerHTML = `<header class="brand-banner"><img src="./assets/cde-brand.png" alt="CDE Platforms Group — Publishing what counts"><span id="save-status" role="status">${esc(state.message)}</span></header><div class="app-shell"><aside class="sidebar"><div class="brand">Survey workspace</div><div class="study-name">${esc(state.study.title)}</div><nav class="nav" aria-label="Workspace">${[['questions','Questions'],['study','Study details'],['wording','Screen wording'],['codebook','Codebook'],['checks','Check questionnaire']].map(([id,label])=>`<button data-tab="${id}" class="${state.tab===id?'active':''}">${label}</button>`).join('')}</nav><div class="sidebar-bottom"><button class="button primary" data-action="run">Try interview</button>${button('sign-out','Sign out')}<p class="muted small">Questionnaires save on this device. Interview answers are discarded when the session ends.</p></div></aside><main class="content"><div class="workspace-toolbar"><div>${button('undo','Undo',state.history.length?'':'disabled')} ${button('redo','Redo',state.future.length?'':'disabled')}</div><div>${button('json','Download JSON')} ${button('import','Import JSON')} ${button('csv','Export codebook')}</div></div><input type="file" id="import-file" accept=".json,application/json" hidden>${current()}</main></div>`;
   bind();
 }
 function current() {
@@ -83,6 +83,7 @@ function bind() {
 function action(name) {
   const [kind,arg]=name.split(':'), q=selected();
   if(kind==='undo'||kind==='redo') {const from=kind==='undo'?state.history:state.future,to=kind==='undo'?state.future:state.history;if(!from.length)return;to.push(JSON.stringify(state.study));state.study=JSON.parse(from.pop());persist();render();return;}
+  if(kind==='sign-out')return window.dispatchEvent(new Event('workspace-sign-out'));
   if(kind==='json')return download('questionnaire.json',JSON.stringify(state.study,null,2),'application/json');
   if(kind==='csv')return download('codebook.csv',codebookCSV(state.study),'text/csv;charset=utf-8');
   if(kind==='import')return document.querySelector('#import-file').click();
@@ -97,3 +98,5 @@ function action(name) {
   if(kind==='delete-section')return change(()=>{if(!state.study.sections[Number(arg)].questions.length&&state.study.sections.length>1)state.study.sections.splice(Number(arg),1);});
 }
 render();
+
+}

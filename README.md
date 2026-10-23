@@ -1,23 +1,27 @@
-# EPQ Survey Studio
+# CDE Survey Workspace
 
-CDE Platforms Group questionnaire editor with researcher code entry and participant self-completion.
+A private questionnaire editor and interviewer-led / self-completion survey demonstration.
+
+## Authentication
+
+The hosted app uses Clerk with a server-side owner check. Only a signed-in account with the verified email `ryan@cdeplatforms.com` is allowed into the workspace. Sign-up UI is disabled. Provision the owner in Clerk before first sign-in. Other signed-in users go to the access-denied page. Missing Clerk configuration leaves the workspace locked.
+
+Clerk must provide `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` in Vercel Production. Use the production instance configured for `envision-prod.cdeplatformsgroup.com`. Do not commit keys or put secret keys in public variables.
 
 ## Run locally
 
-Requires Node.js 18 or later. From `epq-survey-studio`, run `npm run dev` and open http://127.0.0.1:8010/. Run `npm test` for the regression suite.
+From the repository root: `npm ci`, then `npm run dev`. Configure development Clerk keys in an untracked `.env.local`; without keys the workspace stays locked. The server listens at http://127.0.0.1:8010/.
 
-## GitHub Pages
+`npm run build` runs the regression suite and creates the Next.js production build. `npm start` serves that build. `npm test` runs the tests independently.
 
-This app uses static HTML, CSS and JavaScript. No build, backend or secrets are required.
+The original static `epq-survey-studio/server.js` and build script are retained as history, not the supported hosted deployment. They do not provide authentication. Vercel now deploys the root Next.js application, not the static output folder. GitHub Pages cannot host this authenticated server application.
 
-In repository Settings → Pages, choose **Deploy from a branch**, select **main** and **/(root)**, and save. The root page opens the app in `epq-survey-studio/`. The `.nojekyll` file disables Jekyll processing.
+## Deployment and storage
 
-Expected site address after Pages is enabled: https://yourcrocdev.github.io/CDEPlatformsGroupEnvision/
+Project: `cde-envision` on the existing Vercel Hobby account. Root directory is the repository root. Use the Next.js framework preset and the committed `vercel.json`.
 
-This repository is private. GitHub Pages requires an eligible paid plan for private repositories. Do not change visibility without the owner’s decision.
+Questionnaire drafts remain in this browser’s local storage and do not sync across devices or domains. Export a JSON backup from the old host and import it on the custom domain to move a questionnaire. Clerk adds access control, not cloud draft or response storage. Interview responses are still discarded on completion.
 
-## Data behaviour
+## Verification
 
-Questionnaire drafts stay in the visitor’s browser local storage; they are not uploaded or shared between devices. Export a JSON backup on the local app and import it on the hosted app to transfer a draft. Changing host creates a separate local-storage area. Interview answers are discarded at completion; this is a demonstration, not a response collection service.
-
-See [project documentation](epq-survey-studio/README.md) for features and verification.
+17 tests cover routing, editable definitions, import/export, response codes, fail-closed configuration and the verified-owner policy. `npm run build` succeeds. Production sign-in must be verified after the Clerk production keys and DNS are configured; owner verification requires the owner to complete their own sign-in.
