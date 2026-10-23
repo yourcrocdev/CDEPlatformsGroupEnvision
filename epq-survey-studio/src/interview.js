@@ -1,29 +1,42 @@
+import { responseRecord } from './engine.js';
 import { wording, responseOptions, studyProblems } from './study-tools.js';
 import { parseResponseCodes } from './response-codes.js';
 import { visibleQuestions } from './engine.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export function launchInterview(container, definition, onExit) {
+export function launchInterview(container, definition, onExit, onComplete, {practice=false}={}) {
   const study = structuredClone(definition);
   const copy = wording(study);
   let answers = {}, phase = 'interviewer', index = 0;
   const list = () => visibleQuestions(study, answers).filter(q => Boolean(q.privateMode) === (phase === 'participant'));
   const brand = '<header class="session-brand"><img src="./assets/cde-brand.png" alt="CDE Platforms Group — Publishing what counts"></header>';
   const draw = (heading, body) => {
-    container.innerHTML = `${brand}<main class="session-wrap"><div class="session-label">${escape(phase === 'interviewer' ? copy.interviewerPart : phase === 'participant' ? copy.participantPart : copy.questionnaire)}</div><h1>${heading}</h1>${body}</main>`;
+    container.innerHTML = `${brand}<main class="session-wrap"><div class="session-label">${practice?'Practice · ':''}${escape(phase === 'interviewer' ? copy.interviewerPart : phase === 'participant' ? copy.participantPart : copy.questionnaire)}</div><h1>${heading}</h1>${body}</main>`;
     container.querySelector('h1')?.setAttribute('tabindex', '-1');
     container.querySelector('h1')?.focus();
   };
-  const finish = (message = copy.completionMessage) => {
-    phase = 'complete';
-    answers = {};
-    draw(escape(copy.completionTitle), `<div class="panel"><p>${escape(message)}</p><p>${escape(copy.returnDevice)}</p><p class="muted">${escape(copy.demoNotice)}</p><button class="button" id="session-exit">${escape(copy.exit)}</button></div>`);
-    container.querySelector('#session-exit').onclick = onExit;
+  const finish = (message = copy.completionMessage, status='completed') => {
+    phase='complete';
+    const record={id:crypto.randomUUID(),completedAt:new Date().toISOString(),status,isTest:practice,study:structuredClone(study),answers:status==='declined'?{}:responseRecord(study,answers)};
+    draw(escape(copy.completionTitle),`<div class="panel"><p>${escape(message)}</p><p id="session-save-state" role="status">Saving this interview… Keep this page open.</p><p>${escape(copy.returnDevice)}</p><div class="footer-actions"><button class="button" id="session-retry" hidden>Retry save</button><button class="button primary" id="session-exit" disabled>${escape(copy.exit)}</button></div></div>`);
+    const submit=async()=>{
+      container.querySelector('#session-retry').hidden=true;
+      container.querySelector('#session-save-state').textContent='Saving this interview… Keep this page open.';
+      try {
+        if(!onComplete)throw new Error('Cloud saving is not connected.');
+        await onComplete(record);answers={};
+        container.querySelector('#session-save-state').textContent=copy.demoNotice;
+        container.querySelector('#session-exit').disabled=false;
+      }catch(error){container.querySelector('#session-save-state').textContent='The interview has not been saved. Keep this page open and retry. '+error.message;container.querySelector('#session-retry').hidden=false;}
+    };
+    container.querySelector('#session-retry').onclick=submit;
+    container.querySelector('#session-exit').onclick=onExit;
+    submit();
   };
   const handover = () => {
     phase = 'handover';
     draw(escape(copy.handoverTitle), `<div class="panel"><h2>${escape(copy.readAloud)}</h2><p class="preserve-lines">${escape(copy.handoverIntro)}</p><p class="preserve-lines">${escape(copy.handoverPrivacy)}</p><div class="researcher-note preserve-lines">${escape(copy.handoverNote)}</div><div class="footer-actions"><button class="button" id="session-decline">${escape(copy.handoverDecline)}</button><button class="button primary" id="session-ready">${escape(copy.handoverReady)}</button></div></div>`);
-    container.querySelector('#session-decline').onclick = () => finish(copy.declined);
+    container.querySelector('#session-decline').onclick = () => finish(copy.declined,'partial');
     container.querySelector('#session-ready').onclick = () => { phase = 'participant'; index = 0; render(); };
   };
   function render() {
@@ -56,7 +69,7 @@ export function launchInterview(container, definition, onExit) {
       try { answer = read(); } catch (error) { container.querySelector('#session-error').textContent = error.message; return; }
       if (q.required && answer == null) { container.querySelector('#session-error').textContent = copy.requiredError; return; }
       answers[q.code] = answer;
-      if (q.endsInterviewUnless != null && String(answer) !== String(q.endsInterviewUnless)) { finish(copy.consentDeclined); return; }
+      if (q.endsInterviewUnless != null && String(answer) !== String(q.endsInterviewUnless)) { finish(copy.consentDeclined,'declined'); return; }
       const allowed = new Set(visibleQuestions(study, answers).map(item => item.code));
       Object.keys(answers).forEach(code => { if (!allowed.has(code)) delete answers[code]; });
       index++; render();

@@ -8,11 +8,11 @@ export default function Workspace() {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return;
-    let cancelled = false;
-    import('../epq-survey-studio/src/app.js').then(({mountWorkspace}) => { if (!cancelled && target.current) mountWorkspace(target.current); }).catch(() => setFailed(true));
+    let cancelled = false, dispose;
+    import('../epq-survey-studio/src/app.js').then(({mountWorkspace}) => { if (!cancelled && target.current) dispose=mountWorkspace(target.current); }).catch(() => setFailed(true));
     const onSignOut = () => signOut({redirectUrl:'/sign-in'});
     window.addEventListener('workspace-sign-out', onSignOut);
-    return () => {cancelled = true; window.removeEventListener('workspace-sign-out', onSignOut); if(target.current) target.current.replaceChildren();};
+    return () => {cancelled = true; dispose?.(); window.removeEventListener('workspace-sign-out', onSignOut); if(target.current) target.current.replaceChildren();};
   },[isLoaded,isSignedIn,signOut]);
   if (isLoaded && !isSignedIn) return <main className="auth-page"><h1>Signed out</h1><a href="/sign-in">Sign in again</a></main>;
   if (failed) return <main className="auth-page"><h1>Could not load the workspace</h1><p>Reload this page to try again. Your saved draft has not been changed.</p></main>;

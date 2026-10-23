@@ -36,7 +36,7 @@ export const wordingFields = {
   yourAnswer: ['Participant text answer field', 'Your answer'],
   refusal: ['Default refusal label (97)', 'Prefer not to say'],
   requiredError: ['Required answer error', 'Record an answer to continue.'],
-  demoNotice: ['Completion storage note', 'This demonstration has discarded the session answers. No response data was submitted.'],
+  demoNotice: ['Completion save confirmation', 'Your interview has been saved privately. Thank you.'],
 };
 export function wording(study) {
   return { ...Object.fromEntries(Object.entries(wordingFields).map(([key, entry]) => [key, entry[1]])), ...study.wording };

@@ -25,3 +25,15 @@ Questionnaire drafts remain in this browser’s local storage and do not sync ac
 ## Verification
 
 17 tests cover routing, editable definitions, import/export, response codes, fail-closed configuration and the verified-owner policy. `npm run build` succeeds. Production sign-in must be verified after the Clerk production keys and DNS are configured; owner verification requires the owner to complete their own sign-in.
+
+## Cloud storage and navigation update
+
+The current app now saves the questionnaire to a private Vercel Blob store in London. The owner-only API checks the Clerk session and verified owner email on every request. All reads use private, no-store responses; storage credentials remain server-side. This supersedes the earlier browser-only storage description above.
+
+Questionnaire edits keep a browser recovery copy, then sync after four seconds of inactivity. Save to cloud flushes immediately. A saved ETag prevents stale devices from overwriting newer changes. On a conflict, download a backup and choose the device or cloud version. Incomplete drafts can be saved; interview readiness still requires the questionnaire checks to pass.
+
+Completed interviews are stored under anonymous UUIDs with the original study snapshot, completion status, timestamps and response codes. Sessions declined at the consent/eligibility gate save only their status and questionnaire, not their answers. A skipped self-completion section saves a partial record. Failed submissions stay on the completion screen with a retry button; the stable session ID prevents duplicate records. Closing the page before the save succeeds loses unsaved answers; they are not cached in browser storage.
+
+The Interviews archive supports paginated listing and private JSON/CSV downloads. CSV exports retain distinct refusal, missing and not-applicable codes and neutralise spreadsheet formula prefixes. Bricolage Grotesque is bundled under its SIL Open Font License. The new top navigation groups questionnaire settings and file actions separately.
+
+The store is connected to the existing Hobby project; no paid plan was enabled. Cloud operations remain subject to the provider's Hobby quotas.
