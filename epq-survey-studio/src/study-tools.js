@@ -69,6 +69,7 @@ export function importStudy(text) {
   for (const key of ['id', 'title', 'description', 'version']) if (typeof study[key] !== 'string') throw new Error(`Study ${key} must be text.`);
   const ids = new Set();
   for (const s of study.sections) {
+    if(s.interviewerScript!=null&&typeof s.interviewerScript!=='string')throw new Error('Invalid interviewer script.');
     if (!s || typeof s.id !== 'string' || ids.has(s.id) || typeof s.title !== 'string' || !Array.isArray(s.questions)) throw new Error('Sections need unique IDs, titles and question lists.');
     ids.add(s.id);
     for (const q of s.questions) {

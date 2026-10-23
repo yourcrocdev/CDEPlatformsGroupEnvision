@@ -3,6 +3,7 @@ import { wording, responseOptions, studyProblems } from './study-tools.js';
 import { parseResponseCodes } from './response-codes.js';
 import { visibleQuestions } from './engine.js';
 import { submitted } from './sync.js';
+import { sectionScript } from './interviewer-script.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export function launchInterview(container, definition, onExit, onComplete, {practice=false}={}) {
@@ -37,6 +38,8 @@ export function launchInterview(container, definition, onExit, onComplete, {prac
   const handover = () => {
     phase = 'handover';
     draw(escape(copy.handoverTitle), `<div class="panel"><h2>${escape(copy.readAloud)}</h2><p class="preserve-lines">${escape(copy.handoverIntro)}</p><p class="preserve-lines">${escape(copy.handoverPrivacy)}</p><div class="researcher-note preserve-lines">${escape(copy.handoverNote)}</div><div class="footer-actions"><button class="button" id="session-decline">${escape(copy.handoverDecline)}</button><button class="button primary" id="session-ready">${escape(copy.handoverReady)}</button></div></div>`);
+    const visible=new Set(visibleQuestions(study,answers));
+    for(const section of study.sections){if(!section.interviewerScript?.trim()||!section.questions.some(q=>q.privateMode&&visible.has(q)))continue;const panel=document.createElement('section');panel.className='panel interviewer-script';const title=document.createElement('h2');title.textContent='Interviewer script · '+section.title;const body=document.createElement('p');body.className='preserve-lines';body.textContent=section.interviewerScript;panel.append(title,body);container.querySelector('#session-ready').closest('.panel').before(panel);}
     container.querySelector('#session-decline').onclick = () => finish(copy.declined,'partial');
     container.querySelector('#session-ready').onclick = () => { phase = 'participant'; index = 0; render(); };
   };
@@ -44,6 +47,7 @@ export function launchInterview(container, definition, onExit, onComplete, {prac
     const questions = list();
     if (index >= questions.length) { if (phase === 'interviewer' && visibleQuestions(study, answers).some(q => q.privateMode)) handover(); else finish(); return; }
     const q = questions[index];
+    const script=phase==='interviewer'?sectionScript(study,q):'';
     const saved = answers[q.code];
     const options = responseOptions(study, q);
     const codeValue = Array.isArray(saved) ? saved.join(', ') : q.type === 'text' ? saved === 97 ? '97' : '' : saved ?? '';
@@ -55,6 +59,7 @@ export function launchInterview(container, definition, onExit, onComplete, {prac
       : options.map(o => `<label class="answer"><input type="${q.type === 'multi' ? 'checkbox' : 'radio'}" name="session-answer" value="${escape(o.code)}" ${(Array.isArray(saved) ? saved.map(String).includes(String(o.code)) : String(saved) === String(o.code)) ? 'checked' : ''}><span>${escape(o.label)}</span></label>`).join('');
     draw(escape(q.text), `<p class="muted">${escape(copy.questionCount.replaceAll('{number}', String(index + 1)))} · ${escape(q.required ? copy.required : copy.optional)}</p>${phase === 'interviewer' ? `<div class="researcher-note"><strong>${escape(copy.instruction)} · ${escape(q.code)}</strong><p>${escape(q.instruction || copy.instructionFallback)}</p></div>` : ''}<form class="panel" id="session-form"><div class="answer-list">${controls}</div><p id="session-error" role="alert"></p><div class="footer-actions"><button class="button" type="button" id="session-back" ${index === 0 ? 'disabled' : ''}>${escape(copy.back)}</button><button class="button primary" type="submit">${escape(copy.continue)}</button></div></form>${phase === 'interviewer' ? `<button class="button session-cancel" id="session-cancel">${escape(copy.cancel)}</button>` : ''}`);
     if (phase === 'interviewer') container.querySelector('#session-code')?.focus();
+    if(script){const panel=document.createElement('section');panel.className='panel interviewer-script';const title=document.createElement('h2');title.textContent='Interviewer script';const body=document.createElement('p');body.className='preserve-lines';body.textContent=script;panel.append(title,body);container.querySelector('h1').after(panel);}
     const read = () => {
       if (phase === 'interviewer') {
         const code = parseResponseCodes(q, container.querySelector('#session-code').value);
