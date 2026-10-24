@@ -117,7 +117,7 @@ function moveQuestion(q, targetSection, position) {
   const old = state.study.sections.find(s=>s.questions.includes(q)); old.questions.splice(old.questions.indexOf(q),1);
   targetSection.questions.splice(position,0,q); state.selected=qs().indexOf(q);
 }
-function uniqueCode() { let i=1; while(qs().some(q=>q.code===`Q${String(i).padStart(2,'0')}`)) i++; return i; }
+function uniqueCode(){let value;do{value=crypto.randomUUID().replaceAll('-','').slice(0,10).toUpperCase();}while(qs().some(q=>q.code==='Q'+value));return value;}
 function edit(el) {
   const parts=el.dataset.field.split('.'), value=el.type==='checkbox'?el.checked:el.value, q=selected();
   if(parts[0]==='ui'){state.study.ui??={};state.study.ui[parts[1]]=value;}
