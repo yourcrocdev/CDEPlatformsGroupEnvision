@@ -9,7 +9,7 @@ export async function GET(request) {
     const id=await ownerId(request);const cursor=new URL(request.url).searchParams.get('cursor');const result=await listInterviews(id,cursor);
     const interviews=(await Promise.all(result.blobs.map(async blob=>{
       const saved=await readPrivate(blob.pathname);if(!saved)return null;const r=saved.document;
-      return {id:r.id,savedAt:r.savedAt,title:r.study.title,version:r.study.version,status:r.status,isTest:Boolean(r.isTest)};
+      return {id:r.id,participantCode:r.participantCode,savedAt:r.savedAt,title:r.study.title,version:r.study.version,status:r.status,isTest:Boolean(r.isTest)};
     }))).filter(Boolean).sort((a,b)=>new Date(b.savedAt)-new Date(a.savedAt));
     return json({interviews,cursor:result.hasMore?result.cursor:null});
   }catch(error){return apiError(error);}

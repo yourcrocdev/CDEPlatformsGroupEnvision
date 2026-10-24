@@ -5,6 +5,12 @@ import { saveWorkspace,saveInterview } from '../lib/workspace-store.js';
 import { validateDraft,validateInterview,validSessionId } from '../lib/cloud-schema.js';
 import { CloudDraft,responseCSV } from '../epq-survey-studio/src/cloud-client.js';
 const study=structuredClone(initialStudy);
+test('workspace library preserves additional questionnaires for older clients',async()=>{
+  const db=memory(),other={...structuredClone(study),id:'additional',title:'Additional questionnaire'};
+  const first=await saveWorkspace(db.read,db.write,'path',{study,library:[other],revision:null});
+  await saveWorkspace(db.read,db.write,'path',{study:{...study,title:'Edited current'},revision:first.revision});
+  assert.equal(db.get().document.library[0].id,'additional');assert.equal(db.get().document.study.title,'Edited current');
+});
 const record={id:'f05a93c3-5367-443b-a064-a16a2f55d252',completedAt:'2026-10-23T12:00:00Z',status:'completed',study,answers:{CONSENT01:'1',ATT01:'97',ATT02:99}};
 function memory() {let value=null,revision=0;return {read:async()=>value,write:async(path,document,expected)=>{if((value?.revision??null)!==(expected??null))throw Object.assign(new Error('changed'),{name:'BlobPreconditionFailedError'});value={document,revision:String(++revision)};return value.revision;},get:()=>value};}
 test('drafts may be incomplete, but cannot have malformed structures',()=>{

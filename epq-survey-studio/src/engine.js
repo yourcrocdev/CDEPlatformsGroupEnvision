@@ -6,6 +6,7 @@ export function shouldShow(question, answers) {
   const answer = answers[rule.source];
   if (answer == null || [96, 97, 98, 99].includes(Number(answer))) return false;
   const values = Array.isArray(answer) ? answer : [answer];
+  if (rule.operator === 'includes-any') return values.some(value=>String(rule.value).split(',').map(v=>v.trim()).includes(String(value)));
   if (rule.operator === 'equals') return values.some(value => String(value) === String(rule.value));
   if (rule.operator === 'not-equals') return values.every(value => String(value) !== String(rule.value));
   if (rule.operator === 'greater') return !Array.isArray(answer) && Number.isFinite(Number(answer)) && Number(answer) > Number(rule.value);

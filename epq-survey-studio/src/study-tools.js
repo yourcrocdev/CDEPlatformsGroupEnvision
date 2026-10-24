@@ -58,7 +58,7 @@ export function studyProblems(study) {
     if (!q.text.trim()) errors.push(`${q.code}: add question text.`);
     if (q.type !== 'text' && !responseOptions(study, q).length) errors.push(`${q.code}: add an answer option.`);
     if (q.options.some(o => !String(o.code).trim() || !o.label.trim())) errors.push(`${q.code}: complete all option codes and labels.`);
-    if (q.routing && (!['equals', 'not-equals', 'greater'].includes(q.routing.operator) || String(q.routing.value).trim() === '')) errors.push(`${q.code}: complete the routing rule.`);
+    if (q.routing && (!['equals', 'not-equals', 'greater', 'includes-any'].includes(q.routing.operator) || String(q.routing.value).trim() === '')) errors.push(`${q.code}: complete the routing rule.`);
     if (q.endsInterviewUnless != null && (q.type !== 'single' || !q.required || !responseOptions(study,q).some(o => String(o.code) === String(q.endsInterviewUnless)))) errors.push(`${q.code}: the continue code needs a required single-choice question and a matching answer option.`);
   });
   return [...new Set(errors)];
@@ -95,9 +95,9 @@ export function loadDraft(storage) {
   } catch { return { study: structuredClone(initialStudy), warning: 'Could not restore the saved draft. Import a backup if you have one.' }; }
 }
 export function codebookCSV(study) {
-  const rows = [['Study','Version','Section','Variable','Question','Type','Mode','Instruction','Required','Answer code','Answer label','Routing','Continue code']];
+  const rows = [['Study','Version','Section','Original reference','Variable','Question','Type','Mode','Instruction','Required','Answer code','Answer label','Routing','Continue code']];
   for (const s of study.sections) for (const q of s.questions) {
-    for (const o of responseOptions(study,q).length ? responseOptions(study,q) : [{code:'',label:'Free text'}]) rows.push([study.title,study.version,s.title,q.code,q.text,q.type,q.privateMode?'Self-completion':'Interview',q.instruction,q.required,o.code,o.label,q.routing?`${q.routing.source} ${q.routing.operator} ${q.routing.value}`:'',q.endsInterviewUnless??'']);
+    for (const o of responseOptions(study,q).length ? responseOptions(study,q) : [{code:'',label:'Free text'}]) rows.push([study.title,study.version,s.title,q.sourceRef??'',q.code,q.text,q.type,q.privateMode?'Self-completion':'Interview',q.instruction,q.required,o.code,o.label,q.routing?`${q.routing.source} ${q.routing.operator} ${q.routing.value}`:'',q.endsInterviewUnless??'']);
   }
   return '\uFEFF' + rows.map(row => row.map(value => { const text = String(value); return '"' + (/^[=+@\-\t\r]/.test(text) ? "'" + text : text).replaceAll('"','""') + '"'; }).join(',')).join('\r\n');
 }

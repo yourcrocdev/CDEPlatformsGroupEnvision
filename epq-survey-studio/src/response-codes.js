@@ -9,7 +9,10 @@ export function parseResponseCodes(question, value) {
   }
   if (codes.some(code => !allowed.has(code))) throw new Error('Enter one of the listed response codes.');
   if (question.type !== 'multi' && codes.length > 1) throw new Error('Enter only one response code.');
+  validateSelection(question,codes);
   if (codes.includes('97') && codes.length > 1) throw new Error('Prefer not to say (97) must be recorded on its own.');
   if (new Set(codes).size !== codes.length) throw new Error('Enter each response code only once.');
   return codes.length ? question.type === 'multi' ? codes : codes[0] : undefined;
 }
+
+export function validateSelection(question,values){const exclusive=new Set([97,...(question.exclusiveCodes??[])].map(String));if(values.length>1&&values.some(value=>exclusive.has(String(value))))throw new Error('Select this response on its own.');if(question.maxSelections&&values.length>question.maxSelections)throw new Error('Select up to '+question.maxSelections+' answers.');}
