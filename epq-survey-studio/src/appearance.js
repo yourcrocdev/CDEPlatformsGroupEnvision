@@ -547,7 +547,7 @@ uiFieldGroups['Review decision emails'] = {
   ],
   "decisionRecipientNote": [
     "Decision recipient notice",
-    "Notifications go to the verified workspace owner email. They do not change questionnaire or invitation wording."
+    "Notifications go to the email saved in My profile. Questionnaire and invitation wording are kept."
   ],
   "decisionEnabledLabel": [
     "Decision notification setting",
@@ -668,6 +668,56 @@ uiFieldGroups['Review decision emails'] = {
   "decisionSampleComment": [
     "Preview review comment",
     "The questions are clear and the routing is easy to follow."
+  ]
+};
+uiFieldGroups['Researcher profile'] = {
+  "profileTitle": [
+    "Profile tab and heading",
+    "My profile"
+  ],
+  "profileDescription": [
+    "Profile description",
+    "Set your display identity across the workspace and emails, and choose where new review decision notifications are delivered."
+  ],
+  "profileName": [
+    "Display name field",
+    "Display name"
+  ],
+  "profileRole": [
+    "Display role field",
+    "Display role"
+  ],
+  "profileEmail": [
+    "Notification email field",
+    "Decision notification email"
+  ],
+  "profileEmailHelp": [
+    "Notification email help",
+    "New decision emails are sent here. Your display name and role appear across questionnaires and emails."
+  ],
+  "profileSave": [
+    "Save profile button",
+    "Save profile"
+  ],
+  "profileReload": [
+    "Reload profile button",
+    "Reload saved profile"
+  ],
+  "profileSaved": [
+    "Profile saved confirmation",
+    "Profile saved across the workspace."
+  ],
+  "profileInvalid": [
+    "Invalid profile message",
+    "Enter a name and a valid notification email. Keep name and role under 120 characters."
+  ],
+  "profileConflict": [
+    "Profile conflict message",
+    "Your profile changed in another tab. Your edits are kept; reload the saved profile before updating it."
+  ],
+  "profileUnavailable": [
+    "Profile connection error",
+    "Could not load or save your profile. Your edits are kept; try again."
   ]
 };
 export const uiDefaults=Object.fromEntries(Object.values(uiFieldGroups).flatMap(group=>Object.entries(group).map(([key,[,value]])=>[key,value])));

@@ -1,3 +1,4 @@
+import {identityLabel} from './researcher-profile.js';
 import { responseRecord } from './engine.js';
 import { wording, responseOptions, studyProblems } from './study-tools.js';
 import { participantCode as makeParticipantCode } from './survey-codes.js';
@@ -29,7 +30,7 @@ export function launchInterview(container, definition, onExit, onComplete, {prac
   const list = () => visibleQuestions(study, answers).filter(q => Boolean(q.privateMode) === (phase === 'participant'));
   const brand = '<header class="session-brand"><img src="/assets/cde-brand.png" alt="CDE Platforms Group — Publishing what counts"></header>';
   const draw = (heading, body) => {
-    container.innerHTML = `${brand}<main class="session-wrap"><div class="session-label">${practice?'Practice · ':''}${escape(phase === 'interviewer' ? copy.interviewerPart : phase === 'participant' ? copy.participantPart : copy.questionnaire)}</div><p class="muted small">Participant code: <strong>${escape(participantCode)}</strong> · ${escape(new Date(startedAt).toLocaleDateString('en-GB'))}</p><h1>${heading}</h1>${body}</main>`;
+    container.innerHTML = `${brand}<main class="session-wrap"><div class="session-label">${practice?'Practice · ':''}${escape(phase === 'interviewer' ? copy.interviewerPart : phase === 'participant' ? copy.participantPart : copy.questionnaire)}</div><p class="muted small">Participant code: <strong>${escape(participantCode)}</strong> · ${escape(new Date(startedAt).toLocaleDateString('en-GB'))}</p><p class="researcher-identity">${escape(study.researcher?identityLabel(study.researcher):study.interviewerName??'')}</p><h1>${heading}</h1>${body}</main>`;
     if(phase!=='complete'){const status=document.createElement('p');status.id='session-draft-status';status.className='muted small';status.setAttribute('role','status');status.textContent='Interview in progress · not submitted';container.querySelector('.session-wrap').append(status);}
     container.querySelector('h1')?.setAttribute('tabindex', '-1');
     container.querySelector('h1')?.focus();

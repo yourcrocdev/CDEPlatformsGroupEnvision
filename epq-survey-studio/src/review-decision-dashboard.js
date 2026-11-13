@@ -1,8 +1,9 @@
+import {studyWithIdentity} from './researcher-profile.js';
 import { interfaceText, uiFieldGroups } from './appearance.js';
 import { escapeReview as esc } from './questionnaire-review-tools.js';
 import { reviewDecisionEmail, decisionTemplateKeys } from './review-decision-email.js';
 
-export function reviewDecisionDashboard({getStudy,getLink}) {
+export function reviewDecisionDashboard({getStudy,getLink,getProfile}) {
   let outcome='approved';
   const text=key=>interfaceText(getStudy())[key],t=key=>esc(text(key));
   function markup() {
@@ -14,7 +15,7 @@ export function reviewDecisionDashboard({getStudy,getLink}) {
       const latest=getLink()?.reviews?.find(review=>review.decision===outcome);
       const review=latest??{name:text('decisionSampleReviewer'),decision:outcome,comment:text('decisionSampleComment'),questions:{},submittedAt:new Date().toISOString()};
       const study=getLink()?{...getLink().study,ui:getStudy().ui}:getStudy();
-      try{frame.srcdoc=reviewDecisionEmail(study,{origin:location.origin,review}).html;}catch{frame.srcdoc='';}
+      try{frame.srcdoc=reviewDecisionEmail(studyWithIdentity(study,getProfile?.()),{origin:location.origin,review}).html;}catch{frame.srcdoc='';}
     };
     root.querySelector('#decision-preview-outcome')?.addEventListener('change',event=>{outcome=event.target.value;preview();});
     root.querySelectorAll('[data-field^="ui.decision"],[data-field^="ui.invite"]').forEach(input=>input.addEventListener('input',()=>queueMicrotask(preview)));

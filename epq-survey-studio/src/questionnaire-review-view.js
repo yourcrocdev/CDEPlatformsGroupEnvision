@@ -1,3 +1,4 @@
+import {identityLabel} from './researcher-profile.js';
 import { interfaceText, interfaceTheme } from './appearance.js';
 import { responseOptions, wording } from './study-tools.js';
 import { validateSelection } from './response-codes.js';
@@ -18,7 +19,7 @@ export function mountQuestionnaireReview(root, study, { onBack, onSubmit } = {})
   }
   function testMarkup() {
     const shown = reviewQuestions(study, answers), included = new Set(shown.map(question => question.code));
-    return `<div class="review-test"><h1>${esc(study.title)}</h1>${study.sections.map(section => {
+    return `<div class="review-test"><h1>${esc(study.title)}</h1><p>${esc(identityLabel(study.researcher))}</p>${study.sections.map(section => {
       const questions = section.questions.filter(question => included.has(question.code));
       if (!questions.length) return '';
       return `<section><h2>${esc(section.title)}</h2>${[section.interviewerScript, section.participantIntro].filter(Boolean).map(note => `<p class="preserve-lines">${esc(note)}</p>`).join('')}${questions.map(question => {

@@ -106,7 +106,7 @@ release. Production remains unchanged until this branch is merged/deployed.
 ### Review decision emails
 
 New external review submissions send an outcome notification to the verified workspace
-owner (`ryan@cdeplatforms.com`, matching the existing owner-access policy). The current
+owner notification address configured in **My profile** (initially `ryan@cdeplatforms.com`). The current
 review outcomes are **Approved** and **Changes requested**. Public requests cannot
 choose or change the recipient. Test answers and interview responses are excluded.
 
@@ -127,3 +127,24 @@ risking a duplicate outside Resend's 24-hour idempotency window. Disabling notif
 stops new attempts; previously sent email cannot be recalled. Existing feedback is not
 bulk-emailed during deployment; the owner can explicitly retry a historical entry.
 Decision notifications use the existing Free Resend allowance alongside invitations.
+
+
+### Workspace profile
+
+Open **My profile** to save your display name, display role and decision-notification
+email. The starting identity is **Mr R Inglis (Researcher Access Role)** and can be
+changed. These settings are stored separately from questionnaires, so switching or
+importing questionnaires does not reset them. Profile saves use revision checks to
+avoid overwriting another device's changes.
+
+Your identity appears in the workspace header, new interview sessions and their PDF
+records, questionnaire review screens/exports, and invitation/decision emails. Public
+reviewers receive only the display name and role; your notification email remains
+private. Historical interview snapshots retain the identity used when they started.
+Changing a role label or notification address does not change the verified-account
+policy for workspace access.
+
+Email templates also support `{researcher}`, `{role}` and `{identity}` placeholders.
+New decision notifications use the latest saved recipient. Already attempted emails
+retain their frozen payload and original recipient for safe deduplicated retries.
+The existing questionnaire and invitation wording is not migrated or reset.

@@ -1,12 +1,13 @@
+import {studyWithIdentity} from './researcher-profile.js';
 import { reviewDecisionDashboard } from './review-decision-dashboard.js';
 import { invitationDashboard } from './invitation-dashboard.js';
 import { interfaceText } from './appearance.js';
 import { escapeReview as esc } from './questionnaire-review-tools.js';
 
-export function reviewDashboard({ getStudy, saveCloud, getRevision, ready, status, render, preview }) {
+export function reviewDashboard({ getStudy, saveCloud, getRevision, ready, status, render, preview, getProfile }) {
   let studyId, link = null, busy = false, access = 'link', email = '', days = 7, error = '';
-  const invitations = invitationDashboard({getStudy,getLink:()=>link,saveCloud,getRevision,render,prepareLink});
-  const decisions = reviewDecisionDashboard({getStudy,getLink:()=>link});
+  const invitations = invitationDashboard({getStudy,getLink:()=>link,saveCloud,getRevision,render,prepareLink,getProfile});
+  const decisions = reviewDecisionDashboard({getStudy,getLink:()=>link,getProfile});
   const text = key => interfaceText(getStudy())[key];
   const t = key => esc(text(key));
   const button = (action, key, disabled = false) => `<button type="button" class="button" data-test-action="${action}" ${disabled ? 'disabled' : ''}>${t(key)}</button>`;
@@ -58,7 +59,7 @@ export function reviewDashboard({ getStudy, saveCloud, getRevision, ready, statu
     root.querySelectorAll('[data-test-action]').forEach(element => { element.onclick = async () => {
       capture(root); const action = element.dataset.testAction;
       if (action === 'preview') return preview();
-      if (action === 'html' || action === 'json') { const { downloadQuestionnaire } = await import('./questionnaire-review-tools.js'); return downloadQuestionnaire(getStudy(), action); }
+      if (action === 'html' || action === 'json') { const { downloadQuestionnaire } = await import('./questionnaire-review-tools.js'); return downloadQuestionnaire(studyWithIdentity(getStudy(),getProfile?.()), action); }
       if (action === 'refresh') return load();
       if (action.startsWith('retry-decision:')) {
         if(busy)return;busy=true;error='';render();
