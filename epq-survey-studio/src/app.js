@@ -13,7 +13,7 @@ import { wordingFields, wording, responseOptions, studyProblems, importStudy, lo
 
 export function mountWorkspace(app,{owner="owner"}={}) {
 const restored = loadDraft(localStorage);
-const state = { library:restored.library??[], study: restored.study, tab: 'overview', selected: 0, history: [], future: [], message: restored.warning ?? (restored.savedAt ? 'Draft restored from this device' : 'New draft'), filter: '', cloudReady:false, cloudPending:restored.cloudPending??false, conflict:false, offline:false, interviews:[], archiveCursor:null, archiveLoaded:false, baseRevision:restored.cloudRevision??null, running:false };
+const state = { library:restored.library??[], study: restored.study, tab: location.hash === '#review-feedback' ? 'test' : 'overview', selected: 0, history: [], future: [], message: restored.warning ?? (restored.savedAt ? 'Draft restored from this device' : 'New draft'), filter: '', cloudReady:false, cloudPending:restored.cloudPending??false, conflict:false, offline:false, interviews:[], archiveCursor:null, archiveLoaded:false, baseRevision:restored.cloudRevision??null, running:false };
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const text=key=>interfaceText(state.study)[key];
 const t=key=>esc(text(key));
@@ -72,6 +72,7 @@ async function hydrate() {
     state.offline=false;
   }catch(error){if(disposed)return;state.offline=true;status(error.message+' Working from the device copy.');}
   state.cloudReady=true;render();
+  if(state.tab==='test')reviewTools.load();
   if(state.cloudPending&&!state.conflict&&!state.offline)saveCloud().catch(()=>{});
 }
 async function archive(more=false) {

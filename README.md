@@ -102,3 +102,28 @@ external review → feedback flow, and email editing/preview/send with a simulat
 provider. No real invitation was sent during development. Live Clerk sign-in and
 inbox delivery still require validation with an approved reviewer account after
 release. Production remains unchanged until this branch is merged/deployed.
+
+### Review decision emails
+
+New external review submissions send an outcome notification to the verified workspace
+owner (`ryan@cdeplatforms.com`, matching the existing owner-access policy). The current
+review outcomes are **Approved** and **Changes requested**. Public requests cannot
+choose or change the recipient. Test answers and interview responses are excluded.
+
+Open **Test questionnaire → Review decision emails** to enable/disable notifications,
+edit separate approved/changes subjects and headlines, change the message and footer,
+and preview either outcome. The workspace logo and existing invitation palette are
+reused. The invitation template and questionnaire wording are not reset. Text labels
+and template fields are also available under Appearance. Supported placeholders:
+`{study}`, `{version}`, `{reviewer}`, `{decision}`, `{comment}`, `{submitted}`.
+Save to CDESync before expecting template edits to appear in outgoing notifications.
+
+Feedback is saved before email delivery is attempted. An email outage leaves the
+review intact and shows its pending status in the owner feedback list, where **Retry
+decision email** retries the original frozen message with the same Resend idempotency
+key. Automatic submissions/retries do not create duplicate review records or emails.
+Uncertain attempts older than 23 hours stop for manual provider review rather than
+risking a duplicate outside Resend's 24-hour idempotency window. Disabling notifications
+stops new attempts; previously sent email cannot be recalled. Existing feedback is not
+bulk-emailed during deployment; the owner can explicitly retry a historical entry.
+Decision notifications use the existing Free Resend allowance alongside invitations.

@@ -1,3 +1,5 @@
+import { Resend } from 'resend';
+import { notifyReviewDecision } from '../../../lib/review-decision-notifications.js';
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { json, readJSON } from '../../../lib/api.js';
 import { readPrivate, writePrivate } from '../../../lib/cloud-storage.js';
@@ -12,7 +14,7 @@ export async function POST(request) {
       if (!authConfigured()) return null;
       const session = await auth();
       return session.userId ? currentUser() : null;
-    }));
+    },{onDecision:event=>notifyReviewDecision(readPrivate,writePrivate,new Resend(process.env.RESEND_API_KEY),{...event,origin:new URL(request.url).origin})}));
   } catch (error) {
     // UI overrides only; errors never expose a questionnaire, reviewer email, or feedback.
     const ui = Object.fromEntries(Object.entries(error.ui ?? {}).filter(([key]) => key.startsWith('test') && Object.hasOwn(uiDefaults, key)));

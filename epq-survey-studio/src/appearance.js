@@ -536,6 +536,140 @@ uiFieldGroups['Invitation email'] = {
 };
 uiFieldGroups['Invitation email'].inviteNeedLink = ['Automatic review link notice', 'An active review link will be prepared when you send, using the access and expiry settings above.'];
 uiFieldGroups['Invitation email'].inviteSenderCheckFailed = ['Sender status connection error', 'Could not check the sender setup. Click Send or Check sender setup to try again. Your message is kept.'];
+uiFieldGroups['Review decision emails'] = {
+  "decisionTitle": [
+    "Decision email editor heading",
+    "Review decision emails"
+  ],
+  "decisionDescription": [
+    "Decision email description",
+    "Email the workspace owner when a reviewer approves the questionnaire or requests changes. Edit each outcome message below."
+  ],
+  "decisionRecipientNote": [
+    "Decision recipient notice",
+    "Notifications go to the verified workspace owner email. They do not change questionnaire or invitation wording."
+  ],
+  "decisionEnabledLabel": [
+    "Decision notification setting",
+    "Email me when a reviewer submits a decision"
+  ],
+  "decisionNotificationsEnabled": [
+    "Decision notifications enabled (true/false)",
+    "true"
+  ],
+  "decisionOn": [
+    "Enabled option",
+    "Enabled"
+  ],
+  "decisionOff": [
+    "Disabled option",
+    "Disabled"
+  ],
+  "decisionOutcome": [
+    "Preview outcome field",
+    "Preview outcome"
+  ],
+  "decisionTemplate": [
+    "Decision template editor heading",
+    "Decision message and design"
+  ],
+  "decisionPreview": [
+    "Decision preview heading",
+    "Decision email preview"
+  ],
+  "decisionHelp": [
+    "Decision template help",
+    "Use {study}, {version}, {reviewer}, {decision}, {comment} and {submitted}. Colours and the workspace logo match your invitation email. Save to CDESync to apply template edits."
+  ],
+  "decisionSubjectApproved": [
+    "Approved email subject",
+    "Approved: {study}"
+  ],
+  "decisionSubjectChanges": [
+    "Changes requested email subject",
+    "{decision}: {study}"
+  ],
+  "decisionHeadingApproved": [
+    "Approved email headline",
+    "Your questionnaire has been approved."
+  ],
+  "decisionHeadingChanges": [
+    "Changes requested email headline",
+    "{decision}"
+  ],
+  "decisionPreheader": [
+    "Decision email inbox preview",
+    "{reviewer} has submitted a review of {study}."
+  ],
+  "decisionGreeting": [
+    "Decision email greeting",
+    "Hello,"
+  ],
+  "decisionBody": [
+    "Decision email message",
+    "{reviewer} has reviewed {study} (version {version}).\n\nDecision: {decision}. Their comments are below. Open your workspace to review the feedback."
+  ],
+  "decisionButton": [
+    "Decision email button",
+    "Open your workspace"
+  ],
+  "decisionCommentLabel": [
+    "Decision email comment heading",
+    "Reviewer comments"
+  ],
+  "decisionFooter": [
+    "Decision email footer",
+    "CDE Platforms Group · Envision · Publishing what counts."
+  ],
+  "decisionNoComment": [
+    "Empty reviewer comment text",
+    "No overall comment was provided."
+  ],
+  "decisionStatusSent": [
+    "Decision email delivered status",
+    "Decision email accepted by the email service"
+  ],
+  "decisionStatusPending": [
+    "Decision email pending status",
+    "Decision saved; email not yet confirmed"
+  ],
+  "decisionStatusDisabled": [
+    "Decision emails disabled status",
+    "Decision email notifications are disabled"
+  ],
+  "decisionStatusUnavailable": [
+    "Decision email unavailable status",
+    "Email status is temporarily unavailable"
+  ],
+  "decisionRetry": [
+    "Retry decision email button",
+    "Retry decision email"
+  ],
+  "decisionRetried": [
+    "Decision email retry confirmation",
+    "Decision email accepted by the email service."
+  ],
+  "decisionEmailFailed": [
+    "Decision email failure",
+    "The decision is saved, but its email was not confirmed. Retry from this feedback entry."
+  ],
+  "decisionEmailExpired": [
+    "Decision email uncertain retry expired",
+    "This email attempt is too old to retry safely. Check Resend before sending another notification."
+  ],
+  "decisionInvalid": [
+    "Invalid decision email request",
+    "This review decision could not be found. Refresh the feedback list and try again."
+  ],
+  "decisionSampleReviewer": [
+    "Preview reviewer name",
+    "Example reviewer"
+  ],
+  "decisionSampleComment": [
+    "Preview review comment",
+    "The questions are clear and the routing is easy to follow."
+  ]
+};
 export const uiDefaults=Object.fromEntries(Object.values(uiFieldGroups).flatMap(group=>Object.entries(group).map(([key,[,value]])=>[key,value])));
 export const buttonTextKeys={'save-cloud':'save',run:'start',practice:'practice','sign-out':'signOut',undo:'undo',redo:'redo',json:'download',import:'import',csv:'export','edit-questions':'edit','open-checks':'review','open-interviews':'view','refresh-interviews':'refresh','add-question':'addQuestion','add-option':'addAnswer','add-section':'addSection',duplicate:'duplicate',delete:'delete',up:'up',down:'down','more-interviews':'more'};
 export function interfaceText(study){return {...uiDefaults,...(study.ui??{})};}
