@@ -431,11 +431,11 @@ uiFieldGroups['Invitation email'] = {
   ],
   "inviteEyebrow": [
     "Email eyebrow",
-    "A PRIVATE REVIEW INVITATION"
+    "Review invitation"
   ],
   "inviteHeading": [
     "Email headline",
-    "A fresh perspective makes better questions."
+    "Questionnaire review"
   ],
   "inviteGreeting": [
     "Email greeting",
@@ -443,7 +443,7 @@ uiFieldGroups['Invitation email'] = {
   ],
   "inviteBody": [
     "Email message",
-    "We’d value your perspective on {study}. You’re invited to explore the questionnaire, test how the questions work, and share your feedback before it is used.\n\nYour review helps us make every question clearer, more thoughtful and easier to answer."
+    "Please review {study} (version {version}). You can read the questions, try the questionnaire and leave your comments using the link below."
   ],
   "inviteButton": [
     "Email call-to-action text",
@@ -463,31 +463,31 @@ uiFieldGroups['Invitation email'] = {
   ],
   "inviteStepsTitle": [
     "Email steps heading",
-    "Your perspective, in three steps"
+    "What to check"
   ],
   "inviteStep1Title": [
     "Email first step title",
-    "Explore"
+    "Questions"
   ],
   "inviteStep1Body": [
     "Email first step description",
-    "Read every question, answer option and researcher note."
+    "Check the wording, answer options and researcher notes."
   ],
   "inviteStep2Title": [
     "Email second step title",
-    "Try it out"
+    "Routing"
   ],
   "inviteStep2Body": [
     "Email second step description",
-    "Test the questionnaire and see how different answers change its route."
+    "Try different answers to check which questions appear."
   ],
   "inviteStep3Title": [
     "Email third step title",
-    "Share your view"
+    "Feedback"
   ],
   "inviteStep3Body": [
     "Email third step description",
-    "Leave comments and approve the questionnaire or request changes."
+    "Leave comments and record your decision."
   ],
   "inviteAccessLink": [
     "Private-link email notice",
@@ -591,7 +591,7 @@ uiFieldGroups['Review decision emails'] = {
   ],
   "decisionHeadingApproved": [
     "Approved email headline",
-    "Your questionnaire has been approved."
+    "Questionnaire approved"
   ],
   "decisionHeadingChanges": [
     "Changes requested email headline",
@@ -607,7 +607,7 @@ uiFieldGroups['Review decision emails'] = {
   ],
   "decisionBody": [
     "Decision email message",
-    "{reviewer} has reviewed {study} (version {version}).\n\nDecision: {decision}. Their comments are below. Open your workspace to review the feedback."
+    "{reviewer} has submitted a review of {study} (version {version}).\n\nDecision: {decision}. Their comments are below."
   ],
   "decisionButton": [
     "Decision email button",
@@ -619,7 +619,7 @@ uiFieldGroups['Review decision emails'] = {
   ],
   "decisionFooter": [
     "Decision email footer",
-    "CDE Platforms Group · Envision · Publishing what counts."
+    "CDE Platforms Group · Envision"
   ],
   "decisionNoComment": [
     "Empty reviewer comment text",
@@ -720,6 +720,10 @@ uiFieldGroups['Researcher profile'] = {
     "Could not load or save your profile. Your edits are kept; try again."
   ]
 };
+uiFieldGroups['Invitation email'].inviteCopyright = ['Email copyright', '© {year} CDE Platforms Group. All rights reserved.'];
+uiFieldGroups['Invitation email'].inviteDisclaimer = ['Email disclaimer', 'This link is intended for the invited reviewer. Please do not forward it. If you received it in error, please delete this email.'];
+uiFieldGroups['Review decision emails'].decisionCopyright = ['Decision email copyright', '© {year} CDE Platforms Group. All rights reserved.'];
+uiFieldGroups['Review decision emails'].decisionDisclaimer = ['Decision email disclaimer', 'This email contains questionnaire review feedback. If it was not intended for you, please delete it and do not share its contents.'];
 export const uiDefaults=Object.fromEntries(Object.values(uiFieldGroups).flatMap(group=>Object.entries(group).map(([key,[,value]])=>[key,value])));
 export const buttonTextKeys={'save-cloud':'save',run:'start',practice:'practice','sign-out':'signOut',undo:'undo',redo:'redo',json:'download',import:'import',csv:'export','edit-questions':'edit','open-checks':'review','open-interviews':'view','refresh-interviews':'refresh','add-question':'addQuestion','add-option':'addAnswer','add-section':'addSection',duplicate:'duplicate',delete:'delete',up:'up',down:'down','more-interviews':'more'};
 export function interfaceText(study){return {...uiDefaults,...(study.ui??{})};}

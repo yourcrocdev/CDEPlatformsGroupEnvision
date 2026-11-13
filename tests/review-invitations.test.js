@@ -121,3 +121,13 @@ test('sender-check failure does not permanently disable Send or change written t
   assert.equal(writes,0);
   assert.deepEqual(study,original);
 });
+
+test('invitation legal footer is editable, escaped and uses a white logo header',()=>{
+  const study={...structuredClone(initialStudy),ui:{inviteHeading:'My existing title',inviteBody:'Keep my own invitation.',inviteCopyright:'© {year} My research team',inviteDisclaimer:'Private review <not public>',inviteCanvas:'#112233',inviteCard:'#334455'}};
+  const email=invitationEmail(study,{origin:'https://example.com',token:'a'.repeat(64),expiresAt:1900000000000});
+  assert.ok(email.html.includes('data-email-logo-container bgcolor="#ffffff"'));
+  assert.ok(email.html.includes('background-color:#ffffff;padding:28px'));
+  assert.ok(email.html.includes('My existing title'));assert.ok(email.html.includes('Keep my own invitation.'));
+  assert.ok(email.html.includes('Private review &lt;not public&gt;'));
+  assert.match(email.text,/© \d{4} My research team/);assert.ok(!email.text.includes('{year}'));
+});

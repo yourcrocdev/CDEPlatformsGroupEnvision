@@ -99,3 +99,12 @@ test('turning notifications off also pauses retries of an existing pending email
   let called=false;f.client.emails.send=async()=>{called=true;return {data:{id:'unexpected'}};};
   assert.equal((await f.submit()).notification,'disabled');assert.equal(called,false);
 });
+
+test('decision copyright and disclaimer are independently editable without changing saved wording',()=>{
+  const study={...structuredClone(initialStudy),ui:{decisionBody:'My own decision text.',decisionCopyright:'© {year} Example study',decisionDisclaimer:'Do not share <feedback>.'}};
+  const before=structuredClone(study);
+  const email=reviewDecisionEmail(study,{origin:'https://example.com',review:{...review,submittedAt:'2026-11-13T10:00:00Z'}});
+  assert.ok(email.html.includes('data-email-logo-container bgcolor="#ffffff"'));
+  assert.ok(email.html.includes('My own decision text.'));assert.ok(email.html.includes('Do not share &lt;feedback&gt;.'));
+  assert.match(email.text,/© \d{4} Example study/);assert.deepEqual(study,before);
+});

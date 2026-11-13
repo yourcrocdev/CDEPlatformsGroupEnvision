@@ -148,3 +148,15 @@ Email templates also support `{researcher}`, `{role}` and `{identity}` placehold
 New decision notifications use the latest saved recipient. Already attempted emails
 retain their frozen payload and original recipient for safe deduplicated retries.
 The existing questionnaire and invitation wording is not migrated or reset.
+
+### Email appearance and legal footer
+
+Invitation and decision emails use the same restrained layout: a full white logo
+header, compact headings, a questionnaire summary and a single action button.
+Saved template wording and profile settings take precedence over new defaults.
+
+Each email editor includes separate **Copyright** and **Disclaimer** fields. Both
+appear in the HTML and plain-text email. `{year}` inserts the current year; leave
+an optional footer field empty to omit it. These fields also appear in Appearance.
+Template editing updates the live preview, and existing uncertain sends retain
+their frozen original message for safe retries.
