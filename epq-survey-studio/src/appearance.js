@@ -534,6 +534,8 @@ uiFieldGroups['Invitation email'] = {
     "#273c31"
   ]
 };
+uiFieldGroups['Invitation email'].inviteNeedLink = ['Automatic review link notice', 'An active review link will be prepared when you send, using the access and expiry settings above.'];
+uiFieldGroups['Invitation email'].inviteSenderCheckFailed = ['Sender status connection error', 'Could not check the sender setup. Click Send or Check sender setup to try again. Your message is kept.'];
 export const uiDefaults=Object.fromEntries(Object.values(uiFieldGroups).flatMap(group=>Object.entries(group).map(([key,[,value]])=>[key,value])));
 export const buttonTextKeys={'save-cloud':'save',run:'start',practice:'practice','sign-out':'signOut',undo:'undo',redo:'redo',json:'download',import:'import',csv:'export','edit-questions':'edit','open-checks':'review','open-interviews':'view','refresh-interviews':'refresh','add-question':'addQuestion','add-option':'addAnswer','add-section':'addSection',duplicate:'duplicate',delete:'delete',up:'up',down:'down','more-interviews':'more'};
 export function interfaceText(study){return {...uiDefaults,...(study.ui??{})};}

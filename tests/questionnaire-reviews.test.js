@@ -120,3 +120,15 @@ test('test routing clears answers hidden by changes and honours consent gates', 
   assert.equal(reviewQuestions(study, { CONSENT01: '2' }).length, 1);
   assert.deepEqual(cleanTestAnswers(study, { CONSENT01: '2', ATT01: '4' }), { CONSENT01: '2' });
 });
+
+test('sending reuses an active link and never replaces edited questionnaire text', async () => {
+  const f = fixture(), original = await f.create();
+  const workspace = f.data.get('owners/owner/workspace.json');
+  workspace.document.study.ui = { inviteHeading: 'My own headline', inviteBody: 'Keep my exact email wording.' };
+  workspace.document.study.sections[0].questions[0].text = 'My edited question';
+  const before = structuredClone(workspace);
+  const reused = await f.create({ onlyIfMissing: true, revision: 'older-revision' });
+  assert.equal(reused.token, original.token);
+  assert.equal(reused.study.sections[0].questions[0].text, original.study.sections[0].questions[0].text);
+  assert.deepEqual(f.data.get('owners/owner/workspace.json'), before);
+});

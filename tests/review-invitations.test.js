@@ -29,6 +29,8 @@ test('email template is branded, responsive and safely personalised', () => {
   study.title = '<img src=x onerror=alert(1)>';
   study.ui = { inviteSubject: 'Review {study}', inviteHeading: 'Custom invitation', inviteButton: 'Open your review', inviteAccent: '#123456', inviteBody: 'Hello {reviewer}\nStudy: {study}', inviteFooter: 'My footer' };
   const email = invitationEmail(study, { origin: 'https://envision-prod.cdeplatformsgroup.com', token: 'a'.repeat(64), expiresAt: 1900000000000, access: 'email', reviewer: '<script>name</script>' });
+  assert.ok(email.html.includes('src="https://envision-prod.cdeplatformsgroup.com/assets/cde-brand.png"'));
+  assert.ok(email.html.includes('img-src https://envision-prod.cdeplatformsgroup.com'));
   assert.ok(email.html.includes('Custom invitation')); assert.ok(email.html.includes('Open your review'));
   assert.ok(email.html.includes('#123456')); assert.ok(email.html.includes('width="640"'));
   assert.ok(email.html.includes('&lt;img')); assert.ok(!email.html.includes('<script>'));
@@ -99,4 +101,23 @@ test('unverified sender domain never reaches the email send API', async () => {
   f.client.domains.list = async () => ({data:{data:[{name:env.RESEND_EMAIL_DOMAIN,status:'not_started'}]}});
   await assert.rejects(f.send(), error => error.code === 'inviteSetup');
   assert.equal(f.calls.length,0);
+});
+
+test('sender-check failure does not permanently disable Send or change written text', async t => {
+  const { invitationDashboard } = await import('../epq-survey-studio/src/invitation-dashboard.js');
+  const study = structuredClone(initialStudy);
+  study.ui = { inviteBody: 'My own message, exactly as written.', inviteHeading: 'My custom heading', inviteSend: 'My send label' };
+  const original = structuredClone(study);
+  let writes = 0;
+  const dashboard = invitationDashboard({getStudy:()=>study,getLink:()=>null,saveCloud:async()=>{writes++;},getRevision:()=>null,render:()=>{},prepareLink:async()=>null});
+  t.mock.method(globalThis,'fetch',async()=>Response.json({code:'inviteUnavailable'},{status:503}));
+  await dashboard.load();
+  const markup = dashboard.markup();
+  assert.doesNotMatch(markup,/data-invite-action="send"\s+disabled/);
+  assert.ok(markup.includes('My send label'));
+  assert.ok(markup.includes('My own message, exactly as written.'));
+  assert.ok(markup.includes('My custom heading'));
+  assert.ok(markup.includes('Email delivery is not configured'));
+  assert.equal(writes,0);
+  assert.deepEqual(study,original);
 });
