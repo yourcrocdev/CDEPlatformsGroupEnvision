@@ -37,3 +37,68 @@ Completed interviews are stored under anonymous UUIDs with the original study sn
 The Interviews archive supports paginated listing and private JSON/CSV downloads. CSV exports retain distinct refusal, missing and not-applicable codes and neutralise spreadsheet formula prefixes. Bricolage Grotesque is bundled under its SIL Open Font License. The new top navigation groups questionnaire settings and file actions separately.
 
 The store is connected to the existing Hobby project; no paid plan was enabled. Cloud operations remain subject to the provider's Hobby quotas.
+
+## Test questionnaire and reviewer invitations
+
+Open **Test questionnaire** from the top navigation or Overview. View every question,
+option, researcher script and routing condition; export a standalone HTML copy or
+JSON, or use Print / Save as PDF. **Try questionnaire** exercises the same routing
+rules and consent gates with temporary answers. These answers are never stored as
+interviews or sent in reviewer feedback.
+
+Save the questionnaire, choose an access mode and expiry (1–30 days), then create a
+review link. Access can be **anyone with the private link** or **only an approved,
+verified Clerk email**. Links contain immutable snapshots; replacing a link invalidates
+the previous one. They can be revoked. Email-restricted reviewers need an existing
+Clerk account with the approved email verified; the owner still provisions accounts,
+and sign-up remains disabled. External reviewer access never grants workspace access.
+
+The reviewer can view/export, test routing, add per-question/overall comments, and
+choose Approved or Changes requested. Feedback appears in the owner's Test questionnaire
+panel after Refresh. Private-link reviewer names are self-reported; email-restricted
+reviews include the server-verified email. Review decisions are advisory: approval
+does not publish the questionnaire or change the editor automatically. Creating a
+replacement link starts a fresh review history; earlier feedback remains in private
+storage with its old snapshot but is not listed in the current-link panel.
+
+All feature text is registered in **Questionnaire → Appearance → Test questionnaire**
+and **Invitation email**. Question content and interview wording use the existing
+editors. Overrides save with the questionnaire and travel with its review snapshot.
+Before a link can be identified, the public loading/invalid-link screen necessarily
+uses the default labels. Clerk's sign-in controls retain Clerk-managed wording.
+
+### Editable invitation email
+
+The Test questionnaire panel includes an email editor and sandboxed live preview.
+Edit the subject, inbox preview, brand, headline, message, CTA, step cards, notices,
+footer and palette. Supported personalisation: `{study}`, `{version}`, `{reviewer}`,
+`{expires}`, `{access}`. The server inserts the correct review link, snapshot version,
+expiry and access notice. HTML is escaped; raw scripts/HTML are not accepted. A
+plain-text alternative accompanies the responsive table-based HTML email.
+
+Invitations use the provisioned **Resend Free** resource in EU West. The project
+receives server-only `RESEND_API_KEY` and `RESEND_EMAIL_DOMAIN` from the integration.
+The sender is `emails@` plus that domain; currently
+`emails@envision-prod.cdeplatformsgroup.com`. See [sender DNS setup](docs/resend-dns.md).
+The owner enters the recipient and explicitly clicks Send invitation email. No email
+is sent by creating a link or editing the template. Restricted-link invitations must
+go to the same approved email. Sending requires a verified sender domain on both
+client and server; it does not enable paid plans or overages.
+
+Send attempts are recorded privately and use Resend idempotency keys. An uncertain
+retry uses the frozen original email, even if the template is later edited. Retries
+older than 23 hours stop rather than risk duplicate delivery after Resend's 24-hour
+idempotency window. Provider acceptance is not a guarantee of inbox delivery; check
+Resend delivery events for bounces or spam handling. Open/click tracking is disabled
+on the provisioned domain to avoid rewriting private review tokens.
+
+### Verification and deployment
+
+`npm test` covers snapshots, scope, expiry/revocation, verified-email access, feedback
+validation/retries, consent/routing, safe exports, template escaping, sender checks
+and email idempotency. `npm run build` runs those tests and compiles Next.js.
+The Chromium fixture exercised the editor → owner API → private storage logic →
+external review → feedback flow, and email editing/preview/send with a simulated
+provider. No real invitation was sent during development. Live Clerk sign-in and
+inbox delivery still require validation with an approved reviewer account after
+release. Production remains unchanged until this branch is merged/deployed.
