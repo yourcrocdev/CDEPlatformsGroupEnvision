@@ -6,6 +6,534 @@ export const uiFieldGroups={
 'Page headings':{questionsTitle:['Questions heading','Questions'],questionsDescription:['Questions description','Write the questions, assign codes and decide who enters each answer.'],studyTitle:['Study heading','Study details'],studyDescription:['Study description','Give the questionnaire a name and organise its sections.'],wordingTitle:['Screen wording heading','Screen wording'],wordingDescription:['Screen wording description','Write the handover and interview screens in your own words. These changes appear in the interview.'],codebookTitle:['Codebook heading','Codebook'],archiveTitle:['Interviews heading','Interview archive'],archiveDescription:['Interviews description','Private completed sessions. Each record includes its original questionnaire.'],checksTitle:['Checks heading','Check questionnaire'],checksDescription:['Checks description','Check the order, answer codes and routing before an interview.']},
 'Editor labels':{variableLabel:['Variable code label','Variable code'],typeLabel:['Answer type label','Answer type'],modeLabel:['Mode label','Who enters the answer?'],sectionLabel:['Section label','Section'],questionLabel:['Question field label','Question wording'],noteLabel:['Instruction field label','Interviewer note'],requiredLabel:['Required checkbox','Answer required'],refusalLabel:['Refusal checkbox','Allow refusal (97)'],sensitiveLabel:['Sensitive checkbox','Sensitive topic'],codesTitle:['Answer codes heading','Answer codes'],routingTitle:['Routing heading','When to ask'],earlierLabel:['Earlier answer label','Earlier answer'],conditionLabel:['Condition label','Condition'],routeCodeLabel:['Routing value label','Answer code'],studyNameLabel:['Study title label','Study title'],descriptionLabel:['Description label','Description'],studyIdLabel:['Study ID label','Study ID'],versionFieldLabel:['Version field label','Version'],sectionNameLabel:['Section name label','Section name'],sectionsTitle:['Sections heading','Sections'],searchLabel:['Search field label','Find a question'],searchPlaceholder:['Search placeholder','Code or wording'],researcherMode:['Researcher mode option','Researcher — enter response codes'],participantMode:['Participant mode option','Participant — self-completion']}
 };
+uiFieldGroups['Test questionnaire'] = {
+  "testTitle": [
+    "Test questionnaire heading and tab",
+    "Test questionnaire"
+  ],
+  "testDescription": [
+    "Test questionnaire description",
+    "View or export the questionnaire, try its routing, and invite an external reviewer."
+  ],
+  "testNotice": [
+    "Test-only notice",
+    "This is a review copy. Test answers stay in memory and are never saved as interview responses."
+  ],
+  "testView": [
+    "View questions button",
+    "View all questions"
+  ],
+  "testTry": [
+    "Test questions button",
+    "Try questionnaire"
+  ],
+  "testReset": [
+    "Reset test button",
+    "Reset test answers"
+  ],
+  "testExport": [
+    "HTML export button",
+    "Export questionnaire (HTML)"
+  ],
+  "testJSON": [
+    "JSON export button",
+    "Export questionnaire (JSON)"
+  ],
+  "testPrint": [
+    "Print button",
+    "Print / Save as PDF"
+  ],
+  "testShareTitle": [
+    "Sharing heading",
+    "Invite a reviewer"
+  ],
+  "testAccess": [
+    "Link access label",
+    "Who can open this link?"
+  ],
+  "testAccessLink": [
+    "Private link option",
+    "Anyone with the private link"
+  ],
+  "testAccessEmail": [
+    "Approved email option",
+    "Only the approved email after sign-in"
+  ],
+  "testEmail": [
+    "Approved email field",
+    "Approved reviewer email"
+  ],
+  "testDays": [
+    "Expiry field",
+    "Expires after (days, 1–30)"
+  ],
+  "testCreate": [
+    "Create link button",
+    "Create new review link"
+  ],
+  "testRevoke": [
+    "Revoke link button",
+    "Revoke link"
+  ],
+  "testCopy": [
+    "Copy link button",
+    "Copy link"
+  ],
+  "testOpen": [
+    "Open link button",
+    "Open review link"
+  ],
+  "testLink": [
+    "Review URL label",
+    "Private review link"
+  ],
+  "testExpires": [
+    "Expiry label",
+    "Expires"
+  ],
+  "testSnapshot": [
+    "Snapshot notice",
+    "Links contain a fixed snapshot. Create a new link to include edits; the previous link will stop working."
+  ],
+  "testAccountHelp": [
+    "Approved email help",
+    "Approved reviewers need a Clerk account on this app with that email verified. They receive no workspace access. Copy the link or send an invitation below."
+  ],
+  "testNoLink": [
+    "No link message",
+    "No review link has been created for this questionnaire."
+  ],
+  "testRevoked": [
+    "Revoked status",
+    "This link has been revoked."
+  ],
+  "testCopied": [
+    "Copied status",
+    "Review link copied."
+  ],
+  "testCopyFailed": [
+    "Copy failure",
+    "Copy the link from the field above."
+  ],
+  "testBusy": [
+    "Working status",
+    "Please wait…"
+  ],
+  "testFeedbackTitle": [
+    "Feedback heading",
+    "Reviewer feedback"
+  ],
+  "testNoFeedback": [
+    "No feedback message",
+    "No feedback received yet."
+  ],
+  "testReviewer": [
+    "Reviewer name label",
+    "Reviewer name"
+  ],
+  "testDecision": [
+    "Decision label",
+    "Review decision"
+  ],
+  "testApproved": [
+    "Approval option",
+    "Approved"
+  ],
+  "testChanges": [
+    "Changes requested option",
+    "Changes requested"
+  ],
+  "testComment": [
+    "Overall feedback label",
+    "Overall comments"
+  ],
+  "testQuestionComment": [
+    "Per-question feedback label",
+    "Comment on this question"
+  ],
+  "testSend": [
+    "Submit review button",
+    "Submit review"
+  ],
+  "testSent": [
+    "Submission confirmation",
+    "Your review has been saved. Thank you."
+  ],
+  "testAnonymous": [
+    "Unverified identity notice",
+    "The reviewer name on a private-link review is self-reported."
+  ],
+  "testVerified": [
+    "Verified identity label",
+    "Verified email"
+  ],
+  "testSubmitted": [
+    "Submission date label",
+    "Submitted"
+  ],
+  "testVersion": [
+    "Snapshot version label",
+    "Snapshot version"
+  ],
+  "testNotes": [
+    "Question notes heading",
+    "Notes and scripts"
+  ],
+  "testRouting": [
+    "Routing label",
+    "Ask when"
+  ],
+  "testAlways": [
+    "Unconditional routing label",
+    "Always ask"
+  ],
+  "testEquals": [
+    "Equals routing label",
+    "equals"
+  ],
+  "testNotEquals": [
+    "Not-equals routing label",
+    "does not equal"
+  ],
+  "testGreater": [
+    "Greater-than routing label",
+    "is greater than"
+  ],
+  "testIncludes": [
+    "Includes routing label",
+    "includes any of"
+  ],
+  "testGate": [
+    "Consent gate label",
+    "Continue only on code"
+  ],
+  "testGateStopped": [
+    "Consent ended test message",
+    "This answer ends the interview. Reset the test answers to try another path."
+  ],
+  "testRequired": [
+    "Required field indicator",
+    "Required"
+  ],
+  "testOptional": [
+    "Optional field indicator",
+    "Optional"
+  ],
+  "testType": [
+    "Question type label",
+    "Answer type"
+  ],
+  "testSingle": [
+    "Single-choice type",
+    "Single choice"
+  ],
+  "testMulti": [
+    "Multi-choice type",
+    "Multiple choice"
+  ],
+  "testScale": [
+    "Scale type",
+    "Rating scale"
+  ],
+  "testText": [
+    "Text type",
+    "Free text"
+  ],
+  "testCheck": [
+    "Check test answers button",
+    "Check test answers"
+  ],
+  "testComplete": [
+    "Test checks passed",
+    "All visible required questions have an answer."
+  ],
+  "testIncomplete": [
+    "Test check failure",
+    "Complete the visible required questions and check selection limits."
+  ],
+  "testSelectionError": [
+    "Invalid selection message",
+    "Check the maximum choices and select exclusive answers on their own."
+  ],
+  "testLoading": [
+    "Loading message",
+    "Loading questionnaire review…"
+  ],
+  "testUnavailable": [
+    "Invalid link message",
+    "This review link is not valid. Ask the owner for the complete link."
+  ],
+  "testExpired": [
+    "Expired link message",
+    "This review link has expired, was revoked, or was replaced. Ask for a new link."
+  ],
+  "testConnectionError": [
+    "Connection failure",
+    "Could not connect. Your review has not been submitted. Try again."
+  ],
+  "testRetry": [
+    "Retry button",
+    "Try again"
+  ],
+  "testSignInRequired": [
+    "Sign-in required message",
+    "Sign in with the approved, verified email to review this questionnaire."
+  ],
+  "testWrongEmail": [
+    "Wrong account message",
+    "This account does not have the approved verified email for this link."
+  ],
+  "testSignOut": [
+    "Switch account button",
+    "Sign out and use another account"
+  ],
+  "testEmailRequired": [
+    "Email validation message",
+    "Enter a valid approved reviewer email."
+  ],
+  "testInvalidRequest": [
+    "Invalid request message",
+    "Check the link settings and expiry."
+  ],
+  "testAuthUnavailable": [
+    "Auth configuration error",
+    "Sign-in must be configured before creating an email-restricted link."
+  ],
+  "testSaveFirst": [
+    "Save conflict message",
+    "Save the questionnaire to CDESync and reload the current version before sharing."
+  ],
+  "testFixQuestions": [
+    "Question checks error",
+    "Resolve questionnaire checks before creating a test link."
+  ],
+  "testLinkChanged": [
+    "Link conflict message",
+    "The review link changed on another device. Refresh before trying again."
+  ],
+  "testInvalidFeedback": [
+    "Feedback validation message",
+    "Enter your name and valid review comments."
+  ],
+  "testFeedbackRequired": [
+    "Change request validation",
+    "Add a comment explaining the requested changes."
+  ],
+  "testFeedbackChanged": [
+    "Changed submission error",
+    "This review was already submitted. Reload before sending a new review."
+  ],
+  "testRetryFeedback": [
+    "Concurrent submission error",
+    "Another review arrived at the same time. Try submitting again."
+  ],
+  "testReviewLimit": [
+    "Review limit error",
+    "This link has reached its review limit. Ask the owner for a new link."
+  ],
+  "testBack": [
+    "Return from local preview",
+    "Return to dashboard"
+  ],
+  "testRefresh": [
+    "Refresh review link button",
+    "Refresh link and feedback"
+  ]
+};
+uiFieldGroups['Invitation email'] = {
+  "inviteTitle": [
+    "Invitation editor heading",
+    "Invitation email"
+  ],
+  "inviteDescription": [
+    "Invitation editor description",
+    "Edit the message and design, preview it, then send the active review link. Changes save with this questionnaire."
+  ],
+  "inviteRecipient": [
+    "Recipient email field",
+    "Recipient email"
+  ],
+  "inviteRecipientName": [
+    "Recipient name field",
+    "Recipient name"
+  ],
+  "inviteSend": [
+    "Send invitation button",
+    "Send invitation email"
+  ],
+  "inviteSending": [
+    "Sending status",
+    "Sending invitation…"
+  ],
+  "inviteSent": [
+    "Sent confirmation",
+    "Invitation accepted by the email service."
+  ],
+  "inviteRefresh": [
+    "Refresh sender status button",
+    "Check sender setup"
+  ],
+  "invitePreview": [
+    "Preview heading",
+    "Email preview"
+  ],
+  "inviteTemplate": [
+    "Template editor heading",
+    "Message and design"
+  ],
+  "inviteHelp": [
+    "Template help",
+    "Use {study}, {version}, {reviewer}, {expires} and {access} to personalise the email. The review link is added automatically."
+  ],
+  "inviteSetup": [
+    "Sender setup message",
+    "Verify the sender domain in Resend before sending. Email preview and editing are available now."
+  ],
+  "inviteUnavailable": [
+    "Email configuration error",
+    "Email delivery is not configured. Connect Resend and a verified sender domain."
+  ],
+  "inviteFailed": [
+    "Email send failure",
+    "The invitation was not confirmed. Keep this page open and retry; the same invitation will not be sent twice."
+  ],
+  "inviteMismatch": [
+    "Restricted recipient error",
+    "This link requires the approved email. Send it to that same email or create a different link."
+  ],
+  "inviteInvalid": [
+    "Invalid invitation error",
+    "Enter a valid recipient email and create an active review link first."
+  ],
+  "inviteChanged": [
+    "Invitation retry mismatch",
+    "This invitation changed after sending began. Refresh before sending a different invitation."
+  ],
+  "inviteExpiredRetry": [
+    "Expired retry error",
+    "This send attempt is too old to retry safely. Refresh and check the email provider before sending again."
+  ],
+  "inviteSubject": [
+    "Email subject",
+    "You’re invited to review {study}"
+  ],
+  "invitePreheader": [
+    "Email inbox preview",
+    "A private invitation to view, test and review our questionnaire."
+  ],
+  "inviteBrand": [
+    "Email brand name",
+    "CDE Platforms Group"
+  ],
+  "inviteProduct": [
+    "Email product name",
+    "Envision"
+  ],
+  "inviteEyebrow": [
+    "Email eyebrow",
+    "A PRIVATE REVIEW INVITATION"
+  ],
+  "inviteHeading": [
+    "Email headline",
+    "A fresh perspective makes better questions."
+  ],
+  "inviteGreeting": [
+    "Email greeting",
+    "Hello {reviewer},"
+  ],
+  "inviteBody": [
+    "Email message",
+    "We’d value your perspective on {study}. You’re invited to explore the questionnaire, test how the questions work, and share your feedback before it is used.\n\nYour review helps us make every question clearer, more thoughtful and easier to answer."
+  ],
+  "inviteButton": [
+    "Email call-to-action text",
+    "Review the questionnaire"
+  ],
+  "inviteStudyLabel": [
+    "Email questionnaire label",
+    "QUESTIONNAIRE"
+  ],
+  "inviteVersionLabel": [
+    "Email version label",
+    "VERSION"
+  ],
+  "inviteExpiryLabel": [
+    "Email expiry label",
+    "AVAILABLE UNTIL"
+  ],
+  "inviteStepsTitle": [
+    "Email steps heading",
+    "Your perspective, in three steps"
+  ],
+  "inviteStep1Title": [
+    "Email first step title",
+    "Explore"
+  ],
+  "inviteStep1Body": [
+    "Email first step description",
+    "Read every question, answer option and researcher note."
+  ],
+  "inviteStep2Title": [
+    "Email second step title",
+    "Try it out"
+  ],
+  "inviteStep2Body": [
+    "Email second step description",
+    "Test the questionnaire and see how different answers change its route."
+  ],
+  "inviteStep3Title": [
+    "Email third step title",
+    "Share your view"
+  ],
+  "inviteStep3Body": [
+    "Email third step description",
+    "Leave comments and approve the questionnaire or request changes."
+  ],
+  "inviteAccessLink": [
+    "Private-link email notice",
+    "This private link can be opened by anyone who has it. Please do not forward it."
+  ],
+  "inviteAccessEmail": [
+    "Restricted email notice",
+    "Sign in with the verified email address that received this invitation. The link does not grant workspace access."
+  ],
+  "invitePrivacy": [
+    "Email test-only notice",
+    "This is a review copy. Test answers are not saved as interview responses."
+  ],
+  "inviteFooter": [
+    "Email footer",
+    "CDE Platforms Group · Publishing what counts."
+  ],
+  "inviteFallback": [
+    "Email plain-link introduction",
+    "If the button does not work, copy this private link into your browser:"
+  ],
+  "inviteReviewerFallback": [
+    "Default recipient name",
+    "there"
+  ],
+  "inviteAccent": [
+    "Email accent colour (hex)",
+    "#008638"
+  ],
+  "inviteDark": [
+    "Email dark colour (hex)",
+    "#123c2c"
+  ],
+  "inviteCanvas": [
+    "Email background colour (hex)",
+    "#eef4ef"
+  ],
+  "inviteCard": [
+    "Email card colour (hex)",
+    "#ffffff"
+  ],
+  "inviteInk": [
+    "Email text colour (hex)",
+    "#273c31"
+  ]
+};
 export const uiDefaults=Object.fromEntries(Object.values(uiFieldGroups).flatMap(group=>Object.entries(group).map(([key,[,value]])=>[key,value])));
 export const buttonTextKeys={'save-cloud':'save',run:'start',practice:'practice','sign-out':'signOut',undo:'undo',redo:'redo',json:'download',import:'import',csv:'export','edit-questions':'edit','open-checks':'review','open-interviews':'view','refresh-interviews':'refresh','add-question':'addQuestion','add-option':'addAnswer','add-section':'addSection',duplicate:'duplicate',delete:'delete',up:'up',down:'down','more-interviews':'more'};
 export function interfaceText(study){return {...uiDefaults,...(study.ui??{})};}
