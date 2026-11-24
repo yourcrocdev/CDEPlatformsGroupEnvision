@@ -340,3 +340,10 @@ body { background:var(--workspace-page,#f5f8f6); color:var(--workspace-ink,#3034
 .record-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.reply-row{display:flex;gap:8px;margin-top:8px}.reply-row input{flex:1}.thread{list-style:none;margin:8px 0;padding:0 0 0 12px;border-left:2px solid #dfe6e1;font-size:14px}.thread li{margin:6px 0}.suggested-text{margin:2px 0 8px;padding:6px 10px;background:#eef7f0;border-left:3px solid #008638}
 .diff ins{background:#d6f5df;text-decoration:none}.diff del{background:#fbdada}.document-formatted{display:block;width:100%;height:68vh;border:1px solid #dfe6e1;background:#fff}.document-compare{margin-top:22px;border-top:1px solid #dfe6e1;padding-top:14px}.segmented{display:flex;gap:6px}.document-search{display:block;margin:12px 0}.inline-form{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
 .review-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.review-document mark{background:#fff3b0;padding:0 1px;border-radius:2px}.review-response label,.review-response select,.review-response textarea{display:block;width:100%;margin:8px 0}
+
+/* Qualitative coding */
+.coding-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; max-height: 60vh; overflow: auto; padding: 1rem; border: 1px solid var(--line, #d0d7de); border-radius: 6px; background: #fff; user-select: text; }
+.coding-text mark { background: color-mix(in srgb, var(--mark, #666) 28%, white); border-bottom: 3px solid var(--mark, #666); color: inherit; padding: 0 1px; }
+.coded-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.swatch { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; vertical-align: middle; }
+.coding-controls .button { margin-top: .5rem; }
