@@ -333,3 +333,4 @@ body { background:var(--workspace-page,#f5f8f6); color:var(--workspace-ink,#3034
 .document-review-record { border-top:1px solid #dce5dc; padding:14px 4px; }
 .document-review-record blockquote { margin:10px 0; padding:8px 12px; border-left:3px solid #008638; background:#f5f8f5; color:#506056; }
 .document-review-record p { margin:6px 0 10px; }
+.branding-settings label{display:block;margin:12px 0}.branding-settings input:not([type=color]),.branding-settings textarea{width:100%}.branding-colours{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 16px;margin:8px 0}.branding-colour-row{display:flex;gap:8px;align-items:center;margin-top:6px}.branding-colour-row input[type=color]{width:46px;height:38px;padding:2px;flex:none;cursor:pointer}.branding-preview{display:block;width:100%;height:460px;border:1px solid #dfe6e1;background:#fff}

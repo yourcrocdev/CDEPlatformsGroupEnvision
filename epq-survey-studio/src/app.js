@@ -1,4 +1,5 @@
 import {profileDashboard} from './profile-dashboard.js';
+import {brandingDashboard} from './branding-dashboard.js';
 import {identityLabel,studyWithIdentity} from './researcher-profile.js';
 import { reviewDashboard } from './questionnaire-review-dashboard.js';
 import { mountQuestionnaireReview } from './questionnaire-review-view.js';
@@ -33,8 +34,9 @@ state.drafts=[];state.draftCursor=null;state.draftError="";
 let stopInterview;
 let saveTimer, disposed=false;
 const profileTools=profileDashboard({getStudy:()=>state.study,render:()=>{if(!disposed&&!state.running)render();}});
+const brandingTools=brandingDashboard({render:()=>{if(!disposed&&!state.running)render();}});
 const documentTools = documentDashboard({ render:()=>{if(!disposed&&!state.running)render();}, status });
-const reviewTools = reviewDashboard({ getStudy:()=>state.study, saveCloud, getRevision:()=>state.baseRevision,getProfile:()=>profileTools.get(),
+const reviewTools = reviewDashboard({ getStudy:()=>state.study, saveCloud, getRevision:()=>state.baseRevision,getProfile:()=>profileTools.get(),getBranding:()=>brandingTools.get(),
   ready:()=>state.cloudReady&&!state.conflict, status, render:()=>{if(!disposed&&!state.running)render();},
   preview:()=>{state.running=true;stopInterview=mountQuestionnaireReview(app,studyWithIdentity(structuredClone(state.study),profileTools.get()),{onBack:()=>{state.running=false;render();}});}
 });
@@ -111,7 +113,7 @@ async function installEPQ(){if(state.library.some(s=>s.sourceDocument))return;tr
 async function privateLink(id,action='create'){const response=await fetch('/api/private-links',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action})});const body=await response.json();if(!response.ok)throw new Error(body.error);return body.token?{...body,url:location.origin+'/participate#token='+body.token}:body;}
 function currentPage() {
   if(state.tab==='documents')return documentTools.markup();
-  if(state.tab==='profile')return profileTools.markup();
+  if(state.tab==='profile')return profileTools.markup()+brandingTools.markup();
   if(state.tab==='test')return reviewTools.markup();
   if(state.tab==='library')return `<div class="page-heading"><h1>Questionnaires</h1><p>Keep separate questionnaires here. Opening one keeps the current questionnaire in this library.</p></div><section class="panel"><h2>Provided EPQ questionnaire</h2><p>Interview sections A–G, handover, and all 18 private questions. Random variable codes retain the original question references. Complete the bracketed storage, withdrawal and support details before fieldwork.</p>${button('install-epq',state.library.some(s=>s.sourceDocument)?'Added to library':'Add provided EPQ questionnaire',state.library.some(s=>s.sourceDocument)?'disabled':'')}</section>${[state.study,...state.library.filter(s=>s.id!==state.study.id)].map(s=>`<article class="panel"><h2>${esc(s.title)}</h2><p>${esc(s.description)}</p><p class="muted">${s.sections.flatMap(s=>s.questions).length} fields · version ${esc(s.version)}</p>${s.id===state.study.id?'<strong>Current questionnaire</strong>':button('open-study:'+s.id,'Open questionnaire')}</article>`).join('')}`;
 
@@ -163,8 +165,9 @@ function edit(el) {
 function bind() {
   documentTools.bind(app);
   profileTools.bind(app);
+  brandingTools.bind(app);
   reviewTools.bind(app);
-  document.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>{state.tab=el.dataset.tab;render();if(state.tab==='documents')documentTools.load();if(state.tab==='interviews')archive();if(state.tab==='test')reviewTools.load();if(state.tab==='profile')profileTools.load();});
+  document.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>{state.tab=el.dataset.tab;render();if(state.tab==='documents')documentTools.load();if(state.tab==='interviews')archive();if(state.tab==='test')reviewTools.load();if(state.tab==='profile'){profileTools.load();brandingTools.load();}});
   document.querySelectorAll('[data-select]').forEach(el=>el.onclick=()=>{state.selected=Number(el.dataset.select);render();});
   document.querySelectorAll('[data-field]').forEach(el=>{
     el.onfocus=checkpoint;
@@ -246,6 +249,7 @@ const reconnect=()=>{syncPending();if(!state.running)hydrate();};
 window.addEventListener('online',reconnect);
 render();
 profileTools.load();
+brandingTools.load();
 hydrate();
 syncPending();
 return ()=>{disposed=true;stopInterview?.();window.removeEventListener('online',reconnect);clearTimeout(saveTimer);for(const key of Object.keys(themeFields))document.body.style.removeProperty('--workspace-'+key);};

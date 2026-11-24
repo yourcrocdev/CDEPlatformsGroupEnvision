@@ -1,9 +1,10 @@
 import {studyWithIdentity} from './researcher-profile.js';
+import {studyWithBranding} from './email-branding.js';
 import { interfaceText, uiFieldGroups } from './appearance.js';
 import { escapeReview as esc } from './questionnaire-review-tools.js';
 import { invitationEmail, invitationContentKeys } from './invitation-email.js';
 
-export function invitationDashboard({ getStudy, getLink, saveCloud, getRevision, render, prepareLink, getProfile }) {
+export function invitationDashboard({ getStudy, getLink, saveCloud, getRevision, render, prepareLink, getProfile, getBranding }) {
   let recipient = '', name = '', sender = null, busy = false, message = '', pending = null, studyId, senderError = '';
   const text = key => interfaceText(getStudy())[key];
   const t = key => esc(text(key));
@@ -35,7 +36,7 @@ export function invitationDashboard({ getStudy, getLink, saveCloud, getRevision,
     const preview = () => {
       const frame = root.querySelector('.invitation-preview'); if (!frame) return;
       const link = getLink();
-      try { frame.srcdoc = invitationEmail(studyWithIdentity(link ? { ...link.study, ui: getStudy().ui } : getStudy(),getProfile?.()), {
+      try { frame.srcdoc = invitationEmail(studyWithBranding(studyWithIdentity(link ? { ...link.study, ui: getStudy().ui } : getStudy(),getProfile?.()),getBranding?.()), {
         origin: location.origin, token: link?.token ?? '0'.repeat(64), expiresAt: link?.expiresAt ?? Date.now() + 7 * 86400000,
         access: link?.access ?? 'link', reviewer: name
       }).html; } catch { frame.srcdoc = ''; }

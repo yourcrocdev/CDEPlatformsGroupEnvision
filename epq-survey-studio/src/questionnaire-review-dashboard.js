@@ -4,10 +4,10 @@ import { invitationDashboard } from './invitation-dashboard.js';
 import { interfaceText } from './appearance.js';
 import { escapeReview as esc } from './questionnaire-review-tools.js';
 
-export function reviewDashboard({ getStudy, saveCloud, getRevision, ready, status, render, preview, getProfile }) {
+export function reviewDashboard({ getStudy, saveCloud, getRevision, ready, status, render, preview, getProfile, getBranding }) {
   let studyId, link = null, busy = false, access = 'link', email = '', days = 7, error = '';
-  const invitations = invitationDashboard({getStudy,getLink:()=>link,saveCloud,getRevision,render,prepareLink,getProfile});
-  const decisions = reviewDecisionDashboard({getStudy,getLink:()=>link,getProfile});
+  const invitations = invitationDashboard({getStudy,getLink:()=>link,saveCloud,getRevision,render,prepareLink,getProfile,getBranding});
+  const decisions = reviewDecisionDashboard({getStudy,getLink:()=>link,getProfile,getBranding});
   const text = key => interfaceText(getStudy())[key];
   const t = key => esc(text(key));
   const button = (action, key, disabled = false) => `<button type="button" class="button" data-test-action="${action}" ${disabled ? 'disabled' : ''}>${t(key)}</button>`;
