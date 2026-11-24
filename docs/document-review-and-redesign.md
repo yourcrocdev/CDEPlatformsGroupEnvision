@@ -74,3 +74,10 @@ Store document ID/version, paragraph ID, selected quote, prefix/suffix context, 
 - Existing reviewer workflow is for questionnaires only; it cannot be reused as a Word-document review system without a separate document model.
 - Existing app/api route and workspace are server/client split; reviewer tokens must not be treated as owner Clerk sessions.
 - Current stylesheet contains legacy generic styles followed by later CDE overrides. Consolidate carefully instead of layering another unrelated design system.
+
+## Watermark behaviour
+- Default footer template: `CDESYNC-SHARED-({DATETIME})-{ROLE}`, rendered as `CDESYNC-SHARED-(2026-11-24 17:30:00 UTC)-REVIEWER`.
+- Researcher-configurable per document, with supported placeholders `{DATETIME}`, `{DATE}`, `{TIME}`, `{ROLE}`, `{DOCUMENT}`, and `{REVIEWER}`.
+- The researcher can preview, save, or disable the watermark. Values are rendered as text, not HTML.
+- The footer is anchored at the bottom of the document preview and uses a fixed bottom position for printed pages.
+- Reviewer and editor roles must be supplied by the token-scoped reviewer session when that workflow is implemented; never infer a role from a client-supplied label.
