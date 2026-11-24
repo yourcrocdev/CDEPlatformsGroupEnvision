@@ -7,7 +7,7 @@ export const dynamic='force-dynamic';
 export async function POST(request,{params}){
  try{
   const owner=await ownerId(request,true),{id}=await params,body=await readJSON(request);
-  senderAddress();
-  return json(await createDocumentInvitation({read:readPrivate,write:writePrivate,mail:new Resend(process.env.RESEND_API_KEY),owner,documentID:id,body,origin:new URL(request.url).origin}));
+  const from=senderAddress();
+  return json(await createDocumentInvitation({read:readPrivate,write:writePrivate,mail:new Resend(process.env.RESEND_API_KEY),owner,documentID:id,body,from,origin:new URL(request.url).origin}));
  }catch(error){return apiError(error);}
 }
