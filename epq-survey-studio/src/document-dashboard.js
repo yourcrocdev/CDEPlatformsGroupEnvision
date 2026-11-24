@@ -17,6 +17,8 @@ export function documentDashboard({ render, status }) {
       html+='<label>Footer template<input id="document-watermark-template" maxlength="180" value="'+esc(state.watermark.template)+'" '+(state.watermark.enabled?'':'disabled')+'></label>';
       html+='<p class="muted small">Placeholders: <code>{DATETIME}</code>, <code>{DATE}</code>, <code>{TIME}</code>, <code>{ROLE}</code>, <code>{DOCUMENT}</code>, <code>{REVIEWER}</code>. Date and time are generated when viewed.</p>';
       html+='<div class="watermark-preview"><label>Preview role<select id="document-watermark-role"><option value="RESEARCHER">Researcher</option><option value="REVIEWER">Reviewer</option><option value="EDITOR">Editor</option></select></label><span class="eyebrow">PREVIEW</span><strong id="document-watermark-preview">'+esc(d.watermarkPreview?.text||'')+'</strong></div>'+button('save-watermark','Save watermark',state.busy)+'</div>';
+      html+='<details class="document-invite"><summary>Invite a reviewer</summary><form id="document-invitation-form"><label>Reviewer email<input name="email" type="email" required maxlength="254" placeholder="reviewer@example.com"></label><div class="form-grid"><label>Review permission<select name="mode"><option value="suggest">Suggest changes and comment</option><option value="edit">Direct editing (proposed revision)</option></select></label><label>Link expiry<select name="days"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select></label></div><h3>Customise invitation email</h3><label>Subject<input name="subject" maxlength="180" value="Document review requested: {DOCUMENT}"></label><label>Heading<input name="heading" maxlength="180" value="You have been invited to review a document"></label><label>Message<textarea name="message" rows="3">Please review the document using the secure link below.</textarea></label><label>Button text<input name="button" maxlength="80" value="Open document review"></label><label>Footer<textarea name="footer" rows="2">This link is private and intended only for the invited reviewer.</textarea></label><p class="muted small">Placeholders: {DOCUMENT}, {REVIEWER}, {ROLE}, {EXPIRES}. The invitation contains a private, expiring link.</p><button class="button primary" type="submit">Send invitation</button></form></details>';
+      if((d.invitations||[]).length)html+='<div class="document-invitations"><h3>Review invitations</h3><div class="table-wrap"><table><thead><tr><th>Reviewer</th><th>Permission</th><th>Status</th><th>Expires</th></tr></thead><tbody>'+d.invitations.map(i=>'<tr><td>'+esc(i.email)+'</td><td>'+esc(i.mode==='edit'?'Direct editing':'Suggest changes')+'</td><td>'+esc(i.status)+'</td><td>'+esc(new Date(i.expiresAt).toLocaleDateString('en-GB'))+'</td></tr>').join('')+'</tbody></table></div></div>';
       html+='<div class="document-preview"><div class="section-heading"><h3>Text preview</h3><span class="muted small">Version '+esc(d.currentVersion)+'</span></div>'+(d.paragraphs||[]).map(p=>'<p>'+esc(p.text)+'</p>').join('')+'<footer class="document-watermark-footer">'+esc(d.watermarkPreview?.text||'')+'</footer></div></section>';
     }
     return html;
@@ -35,6 +37,12 @@ export function documentDashboard({ render, status }) {
     try{const r=await fetch('/api/documents',{method:'POST',body:data}),b=await r.json();if(!r.ok)throw new Error(b.error||'Upload failed.');state.documents.unshift(b.document);await open(b.document.id);status('Document uploaded to your private library.');}
     catch(e){state.error=e.message;state.busy=false;render();}
   }
+  async function sendInvitation(form) {
+    const data=new FormData(form),body={email:data.get('email'),mode:data.get('mode'),days:Number(data.get('days')),emailTemplate:{subject:data.get('subject'),heading:data.get('heading'),message:data.get('message'),button:data.get('button'),footer:data.get('footer')}};
+    state.busy=true;state.error='';render();
+    try{const r=await fetch('/api/documents/'+encodeURIComponent(state.selected)+'/invitations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),b=await r.json();if(!r.ok)throw new Error(b.error||'Invitation could not be sent.');state.detail.invitations=[...(state.detail.invitations||[]),b.invitation];status('Reviewer invitation sent.');}
+    catch(e){state.error=e.message;}state.busy=false;render();
+  }
   async function saveWatermark() {
     const enabled=document.querySelector('#document-watermark-enabled')?.checked??true,template=document.querySelector('#document-watermark-template')?.value??DEFAULT;state.busy=true;render();
     try{const r=await fetch('/api/documents/'+encodeURIComponent(state.selected),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'watermark',watermark:{enabled,template}})}),b=await r.json();if(!r.ok)throw new Error(b.error||'Could not save watermark.');state.watermark=b.watermark;state.detail.watermarkPreview=b.preview;state.detail.watermark=b.watermark;state.error='';status('Document watermark settings saved.');}
@@ -42,6 +50,7 @@ export function documentDashboard({ render, status }) {
   }
   function bind(root) {
     root.querySelector('#document-upload-form')?.addEventListener('submit',e=>{e.preventDefault();upload(e.currentTarget);});
+    root.querySelector('#document-invitation-form')?.addEventListener('submit',e=>{e.preventDefault();sendInvitation(e.currentTarget);});
     root.querySelectorAll('[data-document-open]').forEach(el=>el.addEventListener('click',()=>open(el.dataset.documentOpen)));
     root.querySelector('[data-document-action="refresh"]')?.addEventListener('click',()=>open(state.selected));
     root.querySelector('[data-document-action="save-watermark"]')?.addEventListener('click',saveWatermark);
