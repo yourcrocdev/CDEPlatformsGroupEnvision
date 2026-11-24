@@ -24,7 +24,7 @@ Questionnaire drafts remain in this browser’s local storage and do not sync ac
 
 ## Verification
 
-17 tests cover routing, editable definitions, import/export, response codes, fail-closed configuration and the verified-owner policy. `npm run build` succeeds. Production sign-in must be verified after the Clerk production keys and DNS are configured; owner verification requires the owner to complete their own sign-in.
+The automated suite (`npm test`) covers routing, editable definitions, import/export, response codes, fail-closed configuration, the verified-owner policy, Word document handling, coding and statistical export. `npm run build` succeeds. Production sign-in must be verified after the Clerk production keys and DNS are configured; owner verification requires the owner to complete their own sign-in.
 
 ## Cloud storage and navigation update
 
@@ -160,3 +160,12 @@ appear in the HTML and plain-text email. `{year}` inserts the current year; leav
 an optional footer field empty to omit it. These fields also appear in Appearance.
 Template editing updates the live preview, and existing uncertain sends retain
 their frozen original message for safe retries.
+
+## Overhaul: documents, surveys, coding (branch `feature/overhaul`)
+
+- **Documents**: versioned Word documents (the original is never overwritten), formatted view, compare, anchored suggestions with replies, accept/reject into new versions, invitation resend/preview/revoke, watermarked `.docx` copies. Reviewer tokens travel in the URL fragment and a request header.
+- **Surveys**: number and date question types, templates, CSV instrument import, new-version copies in the questionnaire library.
+- **Coding** (Coding tab): codebook, coded passages, frequencies, Cohen's kappa and Dice agreement, CSV exports.
+- **Statistical export** (Interviews tab): data CSV, SPSS syntax, R script, data dictionary.
+
+SPSS and R scripts are generated but were not executed in the build environment. Check them against a small data file before relying on them.
