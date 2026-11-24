@@ -7,7 +7,7 @@
     "dev": "next dev --hostname 127.0.0.1 --port 8010",
     "build": "npm test && next build",
     "start": "next start --hostname 127.0.0.1 --port 8010",
-    "test": "node --test epq-survey-studio/src/*.test.js tests/*.test.js"
+    "test": "node --test epq-survey-studio/src/*.test.js tests/*.test.js lib/*.test.js"
   },
   "dependencies": {
     "@clerk/nextjs": "7.9.20",
