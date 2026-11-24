@@ -160,6 +160,7 @@ function edit(el) {
   persist();
 }
 function bind() {
+  documentTools.bind(app);
   profileTools.bind(app);
   reviewTools.bind(app);
   document.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>{state.tab=el.dataset.tab;render();if(state.tab==='documents')documentTools.load();if(state.tab==='interviews')archive();if(state.tab==='test')reviewTools.load();if(state.tab==='profile')profileTools.load();});
