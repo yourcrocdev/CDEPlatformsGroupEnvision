@@ -16,7 +16,7 @@ export async function POST(request){
     const form=await request.formData(),file=form.get('file');
     if(!file||typeof file.arrayBuffer!=='function'||!file.name?.toLowerCase().endsWith('.docx'))return json({error:'Choose a .docx Word document.'},400);
     const bytes=Buffer.from(await file.arrayBuffer());if(bytes.length>12*1024*1024)return json({error:'Upload a Word document smaller than 12 MB.'},413);
-    const paragraphs=parseWordDocument(bytes),id=randomUUID(),versionId=randomUUID(),now=new Date().toISOString(),filename=String(file.name).replaceAll('/',' ').replaceAll('\\\\',' ').replace(/[\u0000-\u001f]/g,' ').slice(0,180);
+    const paragraphs=parseWordDocument(bytes),id=randomUUID(),versionId=randomUUID(),now=new Date().toISOString(),filename=String(file.name).split('/').join(' ').split(String.fromCharCode(92)).join(' ').replace(/[\u0000-\u001f]/g,' ').slice(0,180);
     const mime='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
     const stored=await put(`owners/${owner}/documents/${id}/versions/${versionId}.docx`,bytes,{access:'private',contentType:mime,addRandomSuffix:false});
     const record={id,owner,filename,mime,size:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),createdAt:now,updatedAt:now,currentVersion:versionId,watermark:validateWatermarkConfig({template:DEFAULT_DOCUMENT_WATERMARK}),versions:[{id:versionId,createdAt:now,filename,size:bytes.length,blobPath:stored.pathname,paragraphs}],comments:[],invitations:[],activity:[]};
