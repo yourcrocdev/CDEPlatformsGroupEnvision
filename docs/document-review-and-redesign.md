@@ -81,3 +81,12 @@ Store document ID/version, paragraph ID, selected quote, prefix/suffix context, 
 - The researcher can preview, save, or disable the watermark. Values are rendered as text, not HTML.
 - The footer is anchored at the bottom of the document preview and uses a fixed bottom position for printed pages.
 - Reviewer and editor roles must be supplied by the token-scoped reviewer session when that workflow is implemented; never infer a role from a client-supplied label.
+
+
+## Implementation status (working branch)
+- Implemented initial private DOCX upload, text extraction preview, document metadata, and owner-only watermark settings.
+- Implemented the default watermark and custom placeholders, researcher/reviewer/editor preview roles, and bottom-of-view / print footer styling.
+- Implemented token-hashed, expiring reviewer invitations, configurable email content, suggest mode with selected-text comments, and direct-edit mode that stores a proposed text revision separately from the original.
+- Implemented invitation revocation and researcher comment/proposal review panels.
+- Known limitations before production: the current DOCX preview extracts paragraph text and does not yet preserve full Word formatting, tables, images, or layout; direct-edit submissions are text proposals, not regenerated DOCX files; proposal acceptance/publishing as a new Word version, threaded replies, full audit history, rate limiting, malware scanning, and end-to-end verification remain outstanding.
+- The automated test suite has been extended, but tests and the production build still need to be executed in a real repository environment before merge.
