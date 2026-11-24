@@ -2,6 +2,7 @@ import { ownerId, json, apiError, readJSON } from '../../../../lib/api.js';
 import { readPrivate, writePrivate } from '../../../../lib/cloud-storage.js';
 import { documentId } from '../../../../lib/document-review.js';
 import { validateWatermarkConfig, documentWatermarkFooter } from '../../../../lib/document-watermark.js';
+import { revokeDocumentInvitation } from '../../../../lib/document-review-invitations.js';
 export const dynamic='force-dynamic';
 export async function GET(request,{params}){
   try{const owner=await ownerId(request),{id}=await params;documentId(id);const saved=await readPrivate(`owners/${owner}/documents/${id}/record.json`);if(!saved)return json({error:'Document not found.'},404);const record=saved.document,version=record.versions.find(v=>v.id===record.currentVersion);return json({document:{id:record.id,title:record.filename,filename:record.filename,createdAt:record.createdAt,updatedAt:record.updatedAt,currentVersion:record.currentVersion,paragraphs:version?.paragraphs??[],comments:record.comments??[],proposals:record.proposals??[],watermark:record.watermark??{enabled:true,template:'CDESYNC-SHARED-({DATETIME})-{ROLE}'},watermarkPreview:documentWatermarkFooter(record.watermark,{role:'RESEARCHER',documentTitle:record.filename}),invitations:(record.invitations??[]).map(({tokenHash,token,...item})=>item)}});}
