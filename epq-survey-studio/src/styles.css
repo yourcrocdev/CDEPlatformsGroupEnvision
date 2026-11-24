@@ -328,3 +328,8 @@ body { background:var(--workspace-page,#f5f8f6); color:var(--workspace-ink,#3034
 .document-review-status { margin-top:18px; padding:12px 14px; background:#edf5ef; border-left:3px solid #008638; }
 .document-review-watermark { position:fixed; z-index:5; bottom:0; left:0; right:0; padding:11px 18px; border-top:1px solid #dce5dc; background:rgba(255,255,255,.97); text-align:center; color:#69766c; font:11px ui-monospace,monospace; overflow-wrap:anywhere; }
 @media(max-width:700px) { .document-review-brand img { width:250px; } .document-review-content { margin-top:24px; } .review-document { padding:20px 18px 48px; } }
+
+.document-review-records { margin:22px 0; }
+.document-review-record { border-top:1px solid #dce5dc; padding:14px 4px; }
+.document-review-record blockquote { margin:10px 0; padding:8px 12px; border-left:3px solid #008638; background:#f5f8f5; color:#506056; }
+.document-review-record p { margin:6px 0 10px; }
