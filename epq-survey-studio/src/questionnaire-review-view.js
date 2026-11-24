@@ -2,6 +2,7 @@ import {identityLabel} from './researcher-profile.js';
 import { interfaceText, interfaceTheme } from './appearance.js';
 import { responseOptions, wording } from './study-tools.js';
 import { validateSelection } from './response-codes.js';
+import { isFreeEntry, cleanFreeAnswer } from './question-types.js';
 import { escapeReview as esc, questionnaireMarkup, downloadQuestionnaire, reviewQuestions, cleanTestAnswers, testAnswersComplete, routingText } from './questionnaire-review-tools.js';
 
 // Shared owner/external review UI. Test answers exist only in this closure.
@@ -24,7 +25,7 @@ export function mountQuestionnaireReview(root, study, { onBack, onSubmit } = {})
       if (!questions.length) return '';
       return `<section><h2>${esc(section.title)}</h2>${[section.interviewerScript, section.participantIntro].filter(Boolean).map(note => `<p class="preserve-lines">${esc(note)}</p>`).join('')}${questions.map(question => {
         const value = answers[question.code], selected = Array.isArray(value) ? value.map(String) : [String(value ?? '')];
-        return `<fieldset class="panel review-question"><legend>${esc(question.code)} · ${esc(question.text)}</legend><p class="muted">${esc(question.privateMode ? copy.participantMode : copy.researcherMode)} · ${t(question.required ? 'testRequired' : 'testOptional')}</p>${[question.beforeScript, question.instruction, question.participantNote].filter(Boolean).map(note => `<p class="preserve-lines">${esc(note)}</p>`).join('')}<p class="muted small">${t('testRouting')}: ${esc(routingText(study, question))}</p>${question.type === 'text' ? `<label>${esc(words.yourAnswer)}<textarea data-test-answer="${esc(question.code)}" maxlength="20000">${typeof value === 'string' ? esc(value) : ''}</textarea></label>${question.allowRefusal ? `<label class="check-card"><input type="checkbox" data-test-refusal="${esc(question.code)}" ${value === 97 ? 'checked' : ''}>${esc(words.refusal)}</label>` : ''}` : responseOptions(study, question).map(option => `<label class="check-card"><input type="${question.type === 'multi' ? 'checkbox' : 'radio'}" name="test-${esc(question.code)}" data-test-answer="${esc(question.code)}" value="${esc(option.code)}" ${selected.includes(String(option.code)) ? 'checked' : ''}>${esc(option.code)} — ${esc(option.label)}</label>`).join('')}</fieldset>`;
+        return `<fieldset class="panel review-question"><legend>${esc(question.code)} · ${esc(question.text)}</legend><p class="muted">${esc(question.privateMode ? copy.participantMode : copy.researcherMode)} · ${t(question.required ? 'testRequired' : 'testOptional')}</p>${[question.beforeScript, question.instruction, question.participantNote].filter(Boolean).map(note => `<p class="preserve-lines">${esc(note)}</p>`).join('')}<p class="muted small">${t('testRouting')}: ${esc(routingText(study, question))}</p>${isFreeEntry(question.type) ? `<label>${esc(words.yourAnswer)}${question.type === 'text' ? `<textarea data-test-answer="${esc(question.code)}" maxlength="20000">${typeof value === 'string' ? esc(value) : ''}</textarea>` : `<input data-test-answer="${esc(question.code)}" type="${question.type === 'date' ? 'date' : 'text'}" ${question.type === 'number' ? 'inputmode="decimal"' : ''} value="${value == null || value === 97 ? '' : esc(value)}">`}</label>${question.allowRefusal ? `<label class="check-card"><input type="checkbox" data-test-refusal="${esc(question.code)}" ${value === 97 ? 'checked' : ''}>${esc(words.refusal)}</label>` : ''}` : responseOptions(study, question).map(option => `<label class="check-card"><input type="${question.type === 'multi' ? 'checkbox' : 'radio'}" name="test-${esc(question.code)}" data-test-answer="${esc(question.code)}" value="${esc(option.code)}" ${selected.includes(String(option.code)) ? 'checked' : ''}>${esc(option.code)} — ${esc(option.label)}</label>`).join('')}</fieldset>`;
       }).join('')}</section>`;
     }).join('')}${shown.some(question => question.endsInterviewUnless != null && answers[question.code] != null && String(answers[question.code]) !== String(question.endsInterviewUnless)) ? `<p role="status">${t('testGateStopped')}</p>` : ''}<div class="review-controls">${button('check', 'testCheck')}${button('reset', 'testReset')}</div><p id="review-test-status" role="status"></p></div>`;
   }
@@ -47,7 +48,7 @@ export function mountQuestionnaireReview(root, study, { onBack, onSubmit } = {})
       const question = study.sections.flatMap(section => section.questions).find(item => item.code === code);
       let value;
       if (element.dataset.testRefusal) value = element.checked ? 97 : undefined;
-      else if (question.type === 'text') value = element.value || undefined;
+      else if (isFreeEntry(question.type)) { try { value = cleanFreeAnswer(question, element.value); } catch (error) { root.querySelector('#review-test-status').textContent = error.message; return; } }
       else if (question.type === 'multi') {
         const inputs = [...root.querySelectorAll('[data-test-answer]')].filter(input => input.dataset.testAnswer === code);
         const exclusive = item => [97, ...(question.exclusiveCodes ?? [])].map(String).includes(item);

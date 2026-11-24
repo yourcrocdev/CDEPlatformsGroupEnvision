@@ -6,6 +6,7 @@ import { sectionForQuestion } from './interviewer-script.js';
 import { parseResponseCodes, validateSelection } from './response-codes.js';
 import { visibleQuestions } from './engine.js';
 import { submitted } from './sync.js';
+import { isFreeEntry, cleanFreeAnswer } from './question-types.js';
 import { sectionScript } from './interviewer-script.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -74,12 +75,12 @@ export function launchInterview(container, definition, onExit, onComplete, {prac
     captureCurrent=()=>null;
     const saved = answers[q.code];
     const options = responseOptions(study, q);
-    const codeValue = Array.isArray(saved) ? saved.join(', ') : q.type === 'text' ? saved === 97 ? '97' : '' : saved ?? '';
-    const codeEntry = `<label>${escape(copy.responseCode)}<input id="session-code" autocomplete="off" value="${escape(codeValue)}" aria-describedby="code-help"></label><p id="code-help" class="muted">${escape(q.type === 'multi' ? copy.multiCodeHelp : q.type === 'text' ? copy.textCodeHelp : copy.codeHelp)}</p>`;
-    const controls = phase === 'interviewer' && q.type !== 'text'
+    const codeValue = Array.isArray(saved) ? saved.join(', ') : isFreeEntry(q.type) ? saved === 97 ? '97' : '' : saved ?? '';
+    const codeEntry = `<label>${escape(copy.responseCode)}<input id="session-code" autocomplete="off" value="${escape(codeValue)}" aria-describedby="code-help"></label><p id="code-help" class="muted">${escape(q.type === 'multi' ? copy.multiCodeHelp : isFreeEntry(q.type) ? copy.textCodeHelp : copy.codeHelp)}</p>`;
+    const controls = phase === 'interviewer' && !isFreeEntry(q.type)
       ? `${codeEntry}<table class="response-code-table"><thead><tr><th>${escape(copy.codeColumn)}</th><th>${escape(copy.answerColumn)}</th></tr></thead><tbody>${options.map(o => `<tr><td><code>${escape(o.code)}</code></td><td>${escape(o.label)}</td></tr>`).join('')}</tbody></table>`
-      : q.type === 'text'
-      ? `${phase === 'interviewer' ? codeEntry : ''}<label>${escape(phase === 'interviewer' ? copy.recordedAnswer : copy.yourAnswer)}<textarea id="session-text" rows="4">${escape(saved === 97 ? '' : saved)}</textarea></label>${q.allowRefusal && phase !== 'interviewer' ? `<label class="answer"><input type="checkbox" id="session-refusal" ${saved === 97 ? 'checked' : ''}>${escape(options.find(o=>String(o.code)==='97')?.label ?? copy.refusal)}</label>` : ''}`
+      : isFreeEntry(q.type)
+      ? `${phase === 'interviewer' ? codeEntry : ''}<label>${escape(phase === 'interviewer' ? copy.recordedAnswer : copy.yourAnswer)}${q.type === 'text' ? `<textarea id="session-text" rows="4">${escape(saved === 97 ? '' : saved)}</textarea>` : `<input id="session-text" type="${q.type === 'date' ? 'date' : 'text'}" ${q.type === 'number' ? 'inputmode="decimal"' : ''} value="${escape(saved === 97 || saved == null ? '' : saved)}" ${q.min != null && q.min !== '' ? `${q.type === 'date' ? 'min' : 'data-min'}="${escape(q.min)}"` : ''}>`}</label>${q.allowRefusal && phase !== 'interviewer' ? `<label class="answer"><input type="checkbox" id="session-refusal" ${saved === 97 ? 'checked' : ''}>${escape(options.find(o=>String(o.code)==='97')?.label ?? copy.refusal)}</label>` : ''}`
       : options.map(o => `<label class="answer"><input type="${q.type === 'multi' ? 'checkbox' : 'radio'}" name="session-answer" value="${escape(o.code)}" ${(Array.isArray(saved) ? saved.map(String).includes(String(o.code)) : String(saved) === String(o.code)) ? 'checked' : ''}><span>${escape(o.label)}</span></label>`).join('');
     draw(escape(q.text), `<p class="muted">${escape(copy.questionCount.replaceAll('{number}', String(index + 1)))} · ${escape(q.required ? copy.required : copy.optional)}</p>${phase === 'interviewer' ? `<div class="researcher-note"><strong>${escape(copy.instruction)} · ${escape(q.sourceRef??q.code)}</strong><p>${escape(q.instruction || copy.instructionFallback)}</p></div>` : ''}<form class="panel" id="session-form"><div class="answer-list">${controls}</div><p id="session-error" role="alert"></p><div class="footer-actions"><button class="button" type="button" id="session-back" ${index === 0 ? 'disabled' : ''}>${escape(copy.back)}</button><button class="button primary" type="submit">${escape(copy.continue)}</button></div></form>${phase === 'interviewer' ? `<button class="button session-cancel" id="session-cancel">${escape(copy.cancel)}</button>` : ''}`);
     if (phase === 'interviewer') container.querySelector('#session-code')?.focus();
@@ -90,9 +91,9 @@ export function launchInterview(container, definition, onExit, onComplete, {prac
     const read = () => {
       if (phase === 'interviewer') {
         const code = parseResponseCodes(q, container.querySelector('#session-code').value);
-        return q.type === 'text' ? code ?? (container.querySelector('#session-text').value.trim() || undefined) : code;
+        return isFreeEntry(q.type) ? code ?? cleanFreeAnswer(q, container.querySelector('#session-text').value) : code;
       }
-      if (q.type === 'text') return container.querySelector('#session-refusal')?.checked ? 97 : container.querySelector('#session-text').value.trim() || undefined;
+      if (isFreeEntry(q.type)) return container.querySelector('#session-refusal')?.checked ? 97 : cleanFreeAnswer(q, container.querySelector('#session-text').value);
       const values = [...container.querySelectorAll('[name="session-answer"]:checked')].map(el => el.value);
       validateSelection(q,values);
       return q.type === 'multi' ? values.length ? values : undefined : values[0];
