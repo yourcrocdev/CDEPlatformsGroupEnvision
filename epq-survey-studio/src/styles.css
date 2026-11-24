@@ -298,3 +298,8 @@ body { background:var(--workspace-page,#f5f8f6); color:var(--workspace-ink,#3034
   .document-upload form { grid-template-columns:1fr; }
   .document-preview { padding:22px 18px 40px; }
 }
+
+@media print {
+  .document-watermark-footer { position:fixed; bottom:0; left:0; right:0; margin:0; border-top:1px solid #cfd8cf; background:white; }
+  .document-preview { border:0; padding-bottom:56px; }
+}
