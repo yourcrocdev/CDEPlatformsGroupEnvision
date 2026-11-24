@@ -303,3 +303,28 @@ body { background:var(--workspace-page,#f5f8f6); color:var(--workspace-ink,#3034
   .document-watermark-footer { position:fixed; bottom:0; left:0; right:0; margin:0; border-top:1px solid #cfd8cf; background:white; }
   .document-preview { border:0; padding-bottom:56px; }
 }
+
+
+.document-invite { border-top:1px solid #dce5dc; padding-top:18px; margin-top:22px; }
+.document-invite summary { font-weight:650; }
+.document-invite form { display:grid; gap:14px; max-width:780px; padding:18px 0; }
+.document-invite textarea { line-height:1.55; }
+.document-invitations { margin:24px 0; }
+.document-review-page { min-height:100vh; background:#f4f5f0; color:#21352b; }
+.document-review-brand { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:18px max(24px,calc((100vw - 1080px)/2)); background:#fff; border-bottom:1px solid #dce5dc; }
+.document-review-brand img { display:block; width:360px; max-width:70%; height:auto; }
+.document-review-brand span { font-weight:650; }
+.document-review-content { max-width:900px; margin:38px auto 80px; padding:0 24px 80px; }
+.document-review-content h1 { font-size:clamp(26px,4vw,38px); line-height:1.2; letter-spacing:-.6px; }
+.review-instruction { margin:22px 0; padding:14px 16px; background:#edf5ef; border-left:3px solid #008638; line-height:1.55; }
+.review-document { padding:30px 36px 56px; background:#fff; border:1px solid #dce5dc; line-height:1.75; }
+.review-document p { white-space:pre-wrap; user-select:text; }
+.review-document p::selection { background:#c9e9ce; }
+.review-response { display:grid; gap:12px; margin-top:22px; padding:22px; background:#fff; border:1px solid #dce5dc; }
+.review-selected-text { padding:10px 12px; background:#f4f7f4; border-left:3px solid #008638; }
+.review-edit { display:grid; gap:16px; }
+.review-edit label { font-weight:600; }
+.review-edit textarea { font-weight:400; line-height:1.65; }
+.document-review-status { margin-top:18px; padding:12px 14px; background:#edf5ef; border-left:3px solid #008638; }
+.document-review-watermark { position:fixed; z-index:5; bottom:0; left:0; right:0; padding:11px 18px; border-top:1px solid #dce5dc; background:rgba(255,255,255,.97); text-align:center; color:#69766c; font:11px ui-monospace,monospace; overflow-wrap:anywhere; }
+@media(max-width:700px) { .document-review-brand img { width:250px; } .document-review-content { margin-top:24px; } .review-document { padding:20px 18px 48px; } }
