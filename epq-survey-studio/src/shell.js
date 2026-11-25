@@ -10,11 +10,11 @@ export function sections(t) {
   return [
     { id: 'home', label: 'Home', tab: 'home', icon: 'home' },
     { heading: 'Research', items: [
-      { id: 'questionnaires', label: 'Questionnaires', tab: 'library', icon: 'list' },
+      { id: 'questionnaires', label: 'Questionnaires', short: 'Surveys', tab: 'library', icon: 'list' },
       { id: 'interviews', label: t('menuInterviews') || 'Interviews', tab: 'interviews', icon: 'chat' },
       { id: 'coding', label: 'Coding', tab: 'coding', icon: 'tag' }] },
-    { heading: 'Documents', items: [{ id: 'documents', label: 'Documents', tab: 'documents', icon: 'file' }] },
-    { heading: 'Account', items: [{ id: 'profile', label: t('profileTitle') || 'My profile', tab: 'profile', icon: 'user' }] }
+    { heading: 'Documents', items: [{ id: 'documents', label: 'Documents', short: 'Docs', tab: 'documents', icon: 'file' }] },
+    { heading: 'Account', items: [{ id: 'profile', label: t('profileTitle') || 'My profile', short: 'Profile', tab: 'profile', icon: 'user' }] }
   ];
 }
 // Which sidebar entry a tab belongs to.
@@ -30,13 +30,17 @@ const ICONS = {
 };
 const icon = name => `<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] ?? ''}</svg>`;
 
-export function sidebarMarkup({ tab, t, person, productName, signOut }) {
+export function headerMarkup({ productName, person, signOut }) {
+  return `<header class="envision-header"><a href="/" class="identity"><img src="/assets/cde-brand.png" alt="CDE Platforms Group — Publishing what counts"></a><div class="header-right"><span class="product-name">${esc(productName)}</span><span class="workspace-person">${esc(person)}</span>${signOut}</div></header>`;
+}
+
+export function sidebarMarkup({ tab, t }) {
   const current = sectionOf(tab);
-  const link = item => `<button type="button" data-tab="${esc(item.tab)}" class="nav-link ${current === item.id ? 'active' : ''}" ${current === item.id ? 'aria-current="page"' : ''}>${icon(item.icon)}<span>${esc(item.label)}</span></button>`;
+  const link = item => `<button type="button" data-tab="${esc(item.tab)}" class="nav-link ${current === item.id ? 'active' : ''}" ${current === item.id ? 'aria-current="page"' : ''}>${icon(item.icon)}<span class="label-full">${esc(item.label)}</span><span class="label-short" aria-hidden="true">${esc(item.short ?? item.label)}</span></button>`;
   const body = sections(t).map(group => group.heading
     ? `<div class="nav-group" role="group" aria-label="${esc(group.heading)}"><div class="nav-heading">${esc(group.heading)}</div>${group.items.map(link).join('')}</div>`
     : link(group)).join('');
-  return `<aside class="shell-sidebar"><a href="/" class="shell-brand"><img src="/assets/cde-brand.png" alt="CDE Platforms Group — Publishing what counts"><span class="shell-product">${esc(productName)}</span></a><nav class="shell-nav" aria-label="Main navigation">${body}</nav><div class="shell-person"><span class="workspace-person">${esc(person)}</span>${signOut}</div></aside>`;
+  return `<aside class="shell-sidebar"><nav class="shell-nav" aria-label="Main navigation">${body}</nav></aside>`;
 }
 
 export function studyTabsMarkup({ tab, t }) {

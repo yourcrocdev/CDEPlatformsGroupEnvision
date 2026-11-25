@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sections, sectionOf, inStudy, sidebarMarkup, studyTabsMarkup, interviewTabsMarkup, STUDY_TABS } from '../epq-survey-studio/src/shell.js';
+import { headerMarkup, sections, sectionOf, inStudy, sidebarMarkup, studyTabsMarkup, interviewTabsMarkup, STUDY_TABS } from '../epq-survey-studio/src/shell.js';
 import { homeDashboard } from '../epq-survey-studio/src/home-dashboard.js';
 const t = key => ({ menuInterviews: 'Interviews', profileTitle: 'My profile' }[key] ?? '');
 test('every tab belongs to a sidebar section and study tabs sit under Questionnaires', () => {
@@ -9,9 +9,9 @@ test('every tab belongs to a sidebar section and study tabs sit under Questionna
   assert.ok(inStudy('checks') && !inStudy('library') && !inStudy('interviews'));
 });
 test('sidebar and sub-menus mark the current page and escape names', () => {
-  const html = sidebarMarkup({ tab: 'wording', t, person: '<b>Ann</b>', productName: 'Envision & Co', signOut: '<button>Sign out</button>' });
+  const html = sidebarMarkup({ tab: 'wording', t }), head = headerMarkup({ person: '<b>Ann</b>', productName: 'Envision & Co', signOut: '<button>Sign out</button>' });
   assert.match(html, /data-tab="library" class="nav-link active" aria-current="page"/); assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1);
-  assert.doesNotMatch(html, /<b>Ann/); assert.match(html, /Envision &amp; Co/);
+  assert.doesNotMatch(head, /<b>Ann/); assert.match(head, /Envision &amp; Co/); assert.match(head, /cde-brand\.png/); assert.match(head, /Sign out/);
   for (const tab of ['home', 'library', 'interviews', 'coding', 'documents', 'profile']) assert.match(html, new RegExp(`data-tab="${tab}"`));
   const tabs = studyTabsMarkup({ tab: 'checks', t }); assert.equal((tabs.match(/data-tab=/g) ?? []).length, STUDY_TABS.length); assert.match(tabs, /data-tab="checks" class="active"/);
   assert.match(interviewTabsMarkup('tally'), /data-interview-tab="tally" class="active"/);
