@@ -103,7 +103,7 @@ pre { white-space: pre-wrap; }
   .content { padding: 18px; }
 }
 
-/* CDE Platforms Group identity */
+/* Default palette */
 :root { color: #21352b; background: #f4f7f4; }
 .brand-banner, .session-brand { background: #fff; border-bottom: 1px solid #dce5df; padding: 18px 28px; }
 .brand-banner img, .session-brand img { display: block; width: 500px; max-width: 100%; height: auto; }

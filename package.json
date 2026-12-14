@@ -19,5 +19,9 @@
     "react-dom": "19.3.1",
     "resend": "6.38.0",
     "sanitize-html": "^2.18.2"
+  },
+  "license": "MIT",
+  "overrides": {
+    "zod": "^4.6.7"
   }
 }

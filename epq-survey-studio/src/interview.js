@@ -8,6 +8,7 @@ import { visibleQuestions } from './engine.js';
 import { submitted } from './sync.js';
 import { isFreeEntry, cleanFreeAnswer } from './question-types.js';
 import { sectionScript } from './interviewer-script.js';
+import { brand as siteBrand } from './brand.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export function launchInterview(container, definition, onExit, onComplete, {practice=false,resume=null,onCheckpoint,onShare,onUseDevice,remoteParticipant=false}={}) {
@@ -21,7 +22,7 @@ export function launchInterview(container, definition, onExit, onComplete, {prac
   let captureCurrent=()=>null,saveTimer,closed=false,lastSignature,lastSnapshot,saveSequence=0;
   let restoredInput=resume?.input,sharedLink=false;
   const showDraftStatus=message=>{const el=container.querySelector('#session-draft-status');if(el)el.textContent=message;};
-  async function checkpoint(remote=true){if(closed||phase==='complete')return {};const input=captureCurrent();const payload={id:sessionId,participantCode,interviewer:resume?.interviewer??study.interviewerName??'',startedAt,study,answers,phase,index,isTest:practice,input};const signature=JSON.stringify(payload);if(signature!==lastSignature){lastSignature=signature;lastSnapshot={...structuredClone(payload),updatedAt:new Date().toISOString()};}const sequence=++saveSequence;try{if(!onCheckpoint)throw new Error('Interview draft saving is not connected.');const result=await onCheckpoint(lastSnapshot,remote);if(sequence===saveSequence&&!closed)showDraftStatus(result.queued?(result.conflict?'Another device changed this draft. Your device copy is kept.':remote?'Saved on this device — waiting for CDESync.':'Saved on this device — draft sync pending.'):'Draft saved to CDESync - '+new Date(result.savedAt).toLocaleString('en-GB'));return result;}catch(error){showDraftStatus(error.message);throw error;}}
+  async function checkpoint(remote=true){if(closed||phase==='complete')return {};const input=captureCurrent();const payload={id:sessionId,participantCode,interviewer:resume?.interviewer??study.interviewerName??'',startedAt,study,answers,phase,index,isTest:practice,input};const signature=JSON.stringify(payload);if(signature!==lastSignature){lastSignature=signature;lastSnapshot={...structuredClone(payload),updatedAt:new Date().toISOString()};}const sequence=++saveSequence;try{if(!onCheckpoint)throw new Error('Interview draft saving is not connected.');const result=await onCheckpoint(lastSnapshot,remote);if(sequence===saveSequence&&!closed)showDraftStatus(result.queued?(result.conflict?'Another device changed this draft. Your device copy is kept.':remote?`Saved on this device — waiting for ${siteBrand.sync}.`:'Saved on this device — draft sync pending.'):`Draft saved to ${siteBrand.sync} - `+new Date(result.savedAt).toLocaleString('en-GB'));return result;}catch(error){showDraftStatus(error.message);throw error;}}
   function schedule(){checkpoint(false).catch(()=>{});clearTimeout(saveTimer);saveTimer=setTimeout(()=>checkpoint().catch(()=>{}),2000);}
   const onOnline=()=>checkpoint().catch(()=>{}),onPageHide=()=>checkpoint(false).catch(()=>{});
   const interval=setInterval(()=>checkpoint().catch(()=>{}),15000);
@@ -29,7 +30,7 @@ export function launchInterview(container, definition, onExit, onComplete, {prac
   function stop(){closed=true;clearTimeout(saveTimer);clearInterval(interval);window.removeEventListener('online',onOnline);window.removeEventListener('pagehide',onPageHide);}
   function exit(){stop();onExit();}
   const list = () => visibleQuestions(study, answers).filter(q => Boolean(q.privateMode) === (phase === 'participant'));
-  const brand = '<header class="session-brand"><img src="/assets/cde-brand.png" alt="CDE Platforms Group — Publishing what counts"></header>';
+  const brand = `<header class="session-brand"><img src="${siteBrand.logo}" alt="${siteBrand.logoAlt}"></header>`;
   const draw = (heading, body) => {
     container.innerHTML = `${brand}<main class="session-wrap"><div class="session-label">${practice?'Practice · ':''}${escape(phase === 'interviewer' ? copy.interviewerPart : phase === 'participant' ? copy.participantPart : copy.questionnaire)}</div><p class="muted small">Participant code: <strong>${escape(participantCode)}</strong> · ${escape(new Date(startedAt).toLocaleDateString('en-GB'))}</p><p class="researcher-identity">${escape(study.researcher?identityLabel(study.researcher):study.interviewerName??'')}</p><h1>${heading}</h1>${body}</main>`;
     if(phase!=='complete'){const status=document.createElement('p');status.id='session-draft-status';status.className='muted small';status.setAttribute('role','status');status.textContent='Interview in progress · not submitted';container.querySelector('.session-wrap').append(status);}
@@ -46,7 +47,7 @@ export function launchInterview(container, definition, onExit, onComplete, {prac
       try {
         if(!onComplete)throw new Error('Cloud saving is not connected.');
         const result=await onComplete(record,{answers:structuredClone(answers)});answers={};
-        container.querySelector('#session-save-state').textContent=result.queued?(remoteParticipant?'Saved on this device — waiting for CDESync. Reopen this private link when online.':'Saved on this device — waiting for CDESync. Reconnect and open this workspace to submit.'):submitted(result.savedAt??new Date());
+        container.querySelector('#session-save-state').textContent=result.queued?(remoteParticipant?`Saved on this device — waiting for ${siteBrand.sync}. Reopen this private link when online.`:`Saved on this device — waiting for ${siteBrand.sync}. Reconnect and open this workspace to submit.`):submitted(result.savedAt??new Date());
         container.querySelector('#session-exit').disabled=false;
       }catch(error){container.querySelector('#session-save-state').textContent='The interview could not be kept on this device. Keep this page open and retry. '+error.message;container.querySelector('#session-retry').hidden=false;}
     };
@@ -112,7 +113,7 @@ export function launchInterview(container, definition, onExit, onComplete, {prac
     container.querySelector('#session-back').onclick = () => { try { answers[q.code] = read(); } catch (error) { container.querySelector('#session-error').textContent = error.message; return; } index--; render(); };
     if(restoredInput?.questionCode===q.code){const input=restoredInput;const code=container.querySelector('#session-code'),text=container.querySelector('#session-text'),refusal=container.querySelector('#session-refusal');if(code)code.value=input.code;if(text)text.value=input.text;if(refusal)refusal.checked=input.refusal;container.querySelectorAll('[name="session-answer"]').forEach(el=>el.checked=input.selected.includes(el.value));}restoredInput=null;
     captureCurrent=()=>{try{answers[q.code]=read();}catch{}return {questionCode:q.code,code:container.querySelector('#session-code')?.value??'',text:container.querySelector('#session-text')?.value??'',refusal:container.querySelector('#session-refusal')?.checked??false,selected:[...container.querySelectorAll('[name="session-answer"]:checked')].map(el=>el.value)};};
-    const save=document.createElement('button');save.className='button session-cancel';save.textContent='Save to CDESync';save.onclick=()=>checkpoint().catch(()=>{});container.querySelector('#session-form').after(save);
+    const save=document.createElement('button');save.className='button session-cancel';save.textContent=`Save to ${siteBrand.sync}`;save.onclick=()=>checkpoint().catch(()=>{});container.querySelector('#session-form').after(save);
     if(phase==='participant'){const cancel=document.createElement('button');cancel.className='button session-cancel';cancel.id='session-cancel';save.after(cancel);}
     const pause=container.querySelector('#session-cancel');pause.textContent=remoteParticipant?'Save and close for now':'Save and return to dashboard';pause.onclick=async()=>{try{await checkpoint();exit();}catch{}};
     container.querySelector('#session-form').addEventListener('input',schedule);

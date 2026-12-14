@@ -52,7 +52,7 @@ test('document invitations use saved branding and fall back safely',()=>{
   assert.match(result.html,/Acme Research · Review Desk/);assert.match(result.html,/#112233/);assert.match(result.html,/Dr A \(Lead\)/);assert.doesNotMatch(result.html,/{year}/);
   const unsafe=invitationTemplate({},{...ctx,branding:{...custom,accent:'red;position:fixed',brand:'<b>x</b>'}});
   assert.doesNotMatch(unsafe.html,/position:fixed|<b>x/);assert.match(unsafe.html,/#008638/);
-  assert.match(invitationTemplate({},ctx).html,/CDE Platforms Group · Envision/);
+  assert.match(invitationTemplate({},ctx).html,/Envision/);assert.doesNotMatch(invitationTemplate({},ctx).html,/CDE/);
 });
 test('branding saves with revision checks and cannot be overwritten by a stale device',async()=>{
   const db=memory();

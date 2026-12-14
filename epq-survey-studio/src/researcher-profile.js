@@ -1,4 +1,4 @@
-export const defaultIdentity = {displayName:'Mr R Inglis',role:'Researcher Access Role'};
+export const defaultIdentity = {displayName:'Researcher',role:'Researcher Access Role'};
 export function publicIdentity(profile={}) {
   return {displayName:profile.displayName??defaultIdentity.displayName,role:profile.role??defaultIdentity.role};
 }

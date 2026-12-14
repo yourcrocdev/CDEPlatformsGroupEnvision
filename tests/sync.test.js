@@ -18,4 +18,4 @@ test('unavailable device storage does not claim a safe offline save',async()=>{
   const outbox=new InterviewOutbox({getItem:()=>null,setItem:()=>{throw new Error('full');}},'owner',async()=>{});
   await assert.rejects(outbox.save({id:'one'}),/full/);
 });
-test('submission label uses CDESync',()=>assert.match(submitted('2026-10-23T12:00:00Z'),/^Submitted to CDESync - /));
+test('submission label uses the configured sync name',()=>assert.match(submitted('2026-10-23T12:00:00Z'),/^Submitted to the cloud - /));

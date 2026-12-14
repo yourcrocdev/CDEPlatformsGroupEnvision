@@ -1,5 +1,6 @@
+import { brand as siteBrand } from './brand.js';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEFAULT = 'CDESYNC-SHARED-({DATETIME})-{ROLE}';
+const DEFAULT = siteBrand.watermark;
 const TABS = [['document','Document'],['versions','Versions'],['reviewers','Reviewers'],['comments','Comments and suggestions'],['proposals','Proposed revisions'],['watermark','Watermark'],['activity','Activity']];
 const KIND = { comment: 'Comment', replace: 'Replace', insert: 'Insert after', delete: 'Delete' };
 const MODE = { suggest: 'Suggest changes', edit: 'Direct editing' };

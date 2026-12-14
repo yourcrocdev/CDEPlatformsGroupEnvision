@@ -1,3 +1,4 @@
+import { brand as siteBrand } from './brand.js';
 // Navigation model and markup for the workspace shell: a grouped sidebar plus, inside a questionnaire, a sub-menu.
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -31,7 +32,7 @@ const ICONS = {
 const icon = name => `<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] ?? ''}</svg>`;
 
 export function headerMarkup({ productName, person, signOut }) {
-  return `<header class="envision-header"><a href="/" class="identity"><img src="/assets/cde-brand.png" alt="CDE Platforms Group — Publishing what counts"></a><div class="header-right"><span class="product-name">${esc(productName)}</span><span class="workspace-person">${esc(person)}</span>${signOut}</div></header>`;
+  return `<header class="envision-header"><a href="/" class="identity"><img src="${esc(siteBrand.logo)}" alt="${esc(siteBrand.logoAlt)}"></a><div class="header-right"><span class="product-name">${esc(productName)}</span><span class="workspace-person">${esc(person)}</span>${signOut}</div></header>`;
 }
 
 export function sidebarMarkup({ tab, t }) {

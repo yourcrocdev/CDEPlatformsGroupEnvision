@@ -1,3 +1,4 @@
 import PrivateQuestionnaire from './private-questionnaire.jsx';
-export const metadata={title:'Private questionnaire · CDE Platforms Group',robots:{index:false,follow:false},referrer:'no-referrer'};
+import { brand as siteBrand } from '../../epq-survey-studio/src/brand.js';
+export const metadata={title:`Private questionnaire · ${siteBrand.owner}`,robots:{index:false,follow:false},referrer:'no-referrer'};
 export default function Participate(){return <PrivateQuestionnaire />;}

@@ -1,6 +1,7 @@
 import {identityLabel} from './researcher-profile.js';
 import { jsPDF } from 'jspdf';
 import { submitted } from './sync.js';
+import { brand as siteBrand } from './brand.js';
 export async function responsePDF(record) {
   const doc=new jsPDF();
   const font=await fetch('/assets/BricolageGrotesque-Regular.ttf');
@@ -9,7 +10,7 @@ export async function responsePDF(record) {
   doc.addFileToVFS('Bricolage.ttf',btoa(binary));doc.addFont('Bricolage.ttf','Bricolage','normal');doc.setFont('Bricolage');
   let y=22;
   const line=(text,size=11)=>{doc.setFontSize(size);for(const row of doc.splitTextToSize(String(text),170)){if(y>275){doc.addPage();y=22;}doc.text(row,20,y);y+=size*0.45+2;}y+=3;};
-  doc.setTextColor('#008638');line('CDE Platforms Group | Envision',16);doc.setTextColor('#303433');
+  doc.setTextColor('#008638');line(siteBrand.heading,16);doc.setTextColor('#303433');
   line(record.study.title,18);
   if(record.study.researcher||record.interviewer)line(record.study.researcher?identityLabel(record.study.researcher):record.interviewer,11);
   line('Version '+record.study.version+' | '+record.status+(record.isTest?' | Practice':''));

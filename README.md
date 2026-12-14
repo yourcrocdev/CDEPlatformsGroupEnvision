@@ -1,16 +1,65 @@
-# CDE Survey Workspace
+# Envision
 
-A private questionnaire editor and interviewer-led / self-completion survey demonstration.
+A survey workspace for researchers: build a questionnaire, run interviewer-led or self-completion
+interviews (including private questions handed to the participant), invite reviewers, and export
+coded data. Each researcher runs **their own copy**, so their participants' responses are stored in
+their own account and nobody else's.
+
+## Deploy your own
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fyourcrocdev%2Fcdeplatformsgroupenvision&project-name=envision&repository-name=envision&env=ENVISION_OWNER_EMAIL%2CNEXT_PUBLIC_CLERK_PUBLISHABLE_KEY%2CCLERK_SECRET_KEY&envDescription=Your%20owner%20email%20%28the%20only%20account%20allowed%20in%29%20and%20your%20Clerk%20keys.&envLink=https%3A%2F%2Fgithub.com%2Fyourcrocdev%2Fcdeplatformsgroupenvision%23deploy-your-own&stores=%5B%7B%22type%22%3A%22blob%22%2C%22access%22%3A%22private%22%7D%5D)
+
+You need free accounts with [GitHub](https://github.com), [Vercel](https://vercel.com) and
+[Clerk](https://clerk.com). Setup takes about 15 minutes.
+
+1. **Create a Clerk application** for sign-in. Copy its publishable key and secret key. In Clerk,
+   turn off public sign-up, then add yourself as a user with a verified email address. Envision
+   never shows a sign-up page, and only that one email can open the workspace.
+2. **Click Deploy with Vercel.** Vercel copies this repository into your GitHub account, creates a
+   private Blob store for your questionnaires and responses, and asks for three values:
+   - `ENVISION_OWNER_EMAIL`: the verified email you added in Clerk.
+   - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`: from step 1.
+3. **Open your new site and sign in.** If you see "Workspace locked", one of the three values is
+   missing; add it under the project's Settings → Environment Variables and redeploy.
+4. **Optional extras:**
+   - Reviewer invitation and decision emails: add Resend, see [sender DNS setup](docs/resend-dns.md).
+   - Importing responses from Tally: add `TALLY_API_KEY`.
+   - Your own name, organisation and logo: see [Branding](#branding).
+
+Every variable is listed in [`.env.example`](.env.example). Your copy does not update itself: to get
+later improvements, pull changes from this repository into yours.
+
+**Your data, your responsibility.** Responses are stored in your own Vercel Blob store. You are
+the data controller for your study: get the ethical approval and consent your research needs, and
+follow your institution's data-protection rules.
+
+## Branding
+
+Envision is neutral by default. To use your own identity, set these optional variables and
+redeploy (they are built into the pages, so a redeploy is needed after changing them):
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `NEXT_PUBLIC_ENVISION_ORG_NAME` | none | Organisation name in emails, PDFs and page titles |
+| `NEXT_PUBLIC_ENVISION_TAGLINE` | none | Shown after the organisation name |
+| `NEXT_PUBLIC_ENVISION_PRODUCT_NAME` | `Envision` | Product name |
+| `NEXT_PUBLIC_ENVISION_LOGO_PATH` | `/assets/envision-logo.png` | PNG logo, 500×40, as a site path or https URL |
+| `NEXT_PUBLIC_ENVISION_SYNC_NAME` | `the cloud` | Save location in buttons and status messages |
+| `ENVISION_RESEARCHER_NAME` | `Researcher` | Starting name before you save **My profile** |
+
+Email wording, colours and the copyright line can also be edited inside the app under
+**Appearance** and **Email branding**.
+
 
 ## Authentication
 
-The hosted app uses Clerk with a server-side owner check. Only a signed-in account with the verified email `ryan@cdeplatforms.com` is allowed into the workspace. Sign-up UI is disabled. Provision the owner in Clerk before first sign-in. Other signed-in users go to the access-denied page. Missing Clerk configuration leaves the workspace locked.
+The hosted app uses Clerk with a server-side owner check. Only a signed-in account whose verified email matches `ENVISION_OWNER_EMAIL` is allowed into the workspace. Sign-up UI is disabled. Provision the owner in Clerk before first sign-in. Other signed-in users go to the access-denied page. Missing Clerk keys or a missing `ENVISION_OWNER_EMAIL` leaves the workspace locked.
 
-Clerk must provide `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` in Vercel Production. Use the production instance configured for `envision-prod.cdeplatformsgroup.com`. Do not commit keys or put secret keys in public variables.
+Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `ENVISION_OWNER_EMAIL` in your host's production environment, using the Clerk production instance for your domain. See [`.env.example`](.env.example) for every variable. Do not commit keys or put secret keys in public variables.
 
 ## Run locally
 
-From the repository root: `npm ci`, then `npm run dev`. Configure development Clerk keys in an untracked `.env.local`; without keys the workspace stays locked. The server listens at http://127.0.0.1:8010/.
+From the repository root: `npm ci`, then `npm run dev`. Copy `.env.example` to an untracked `.env.local` and fill in development Clerk keys and your owner email; without keys the workspace stays locked. The server listens at http://127.0.0.1:8010/.
 
 `npm run build` runs the regression suite and creates the Next.js production build. `npm start` serves that build. `npm test` runs the tests independently.
 
@@ -18,7 +67,7 @@ The original static `epq-survey-studio/server.js` and build script are retained 
 
 ## Deployment and storage
 
-Project: `cde-envision` on the existing Vercel Hobby account. Root directory is the repository root. Use the Next.js framework preset and the committed `vercel.json`.
+Deploy to Vercel (the Hobby plan is enough). Root directory is the repository root. Use the Next.js framework preset and the committed `vercel.json`.
 
 Questionnaire drafts remain in this browser’s local storage and do not sync across devices or domains. Export a JSON backup from the old host and import it on the custom domain to move a questionnaire. Clerk adds access control, not cloud draft or response storage. Interview responses are still discarded on completion.
 
@@ -36,7 +85,7 @@ Completed interviews are stored under anonymous UUIDs with the original study sn
 
 The Interviews archive supports paginated listing and private JSON/CSV downloads. CSV exports retain distinct refusal, missing and not-applicable codes and neutralise spreadsheet formula prefixes. Bricolage Grotesque is bundled under its SIL Open Font License. The new top navigation groups questionnaire settings and file actions separately.
 
-The store is connected to the existing Hobby project; no paid plan was enabled. Cloud operations remain subject to the provider's Hobby quotas.
+Connect a private Vercel Blob store to the project, which provides `BLOB_READ_WRITE_TOKEN`. Cloud operations are subject to your plan's quotas.
 
 ## Test questionnaire and reviewer invitations
 
@@ -78,8 +127,7 @@ plain-text alternative accompanies the responsive table-based HTML email.
 
 Invitations use the provisioned **Resend Free** resource in EU West. The project
 receives server-only `RESEND_API_KEY` and `RESEND_EMAIL_DOMAIN` from the integration.
-The sender is `emails@` plus that domain; currently
-`emails@envision-prod.cdeplatformsgroup.com`. See [sender DNS setup](docs/resend-dns.md).
+The sender is `emails@` plus that domain. See [sender DNS setup](docs/resend-dns.md).
 The owner enters the recipient and explicitly clicks Send invitation email. No email
 is sent by creating a link or editing the template. Restricted-link invitations must
 go to the same approved email. Sending requires a verified sender domain on both
@@ -106,7 +154,7 @@ release. Production remains unchanged until this branch is merged/deployed.
 ### Review decision emails
 
 New external review submissions send an outcome notification to the verified workspace
-owner notification address configured in **My profile** (initially `ryan@cdeplatforms.com`). The current
+owner notification address configured in **My profile** (initially `ENVISION_OWNER_EMAIL`). The current
 review outcomes are **Approved** and **Changes requested**. Public requests cannot
 choose or change the recipient. Test answers and interview responses are excluded.
 
@@ -116,7 +164,7 @@ and preview either outcome. The workspace logo and existing invitation palette a
 reused. The invitation template and questionnaire wording are not reset. Text labels
 and template fields are also available under Appearance. Supported placeholders:
 `{study}`, `{version}`, `{reviewer}`, `{decision}`, `{comment}`, `{submitted}`.
-Save to CDESync before expecting template edits to appear in outgoing notifications.
+Save the questionnaire to the cloud before expecting template edits to appear in outgoing notifications.
 
 Feedback is saved before email delivery is attempted. An email outage leaves the
 review intact and shows its pending status in the owner feedback list, where **Retry
@@ -132,7 +180,8 @@ Decision notifications use the existing Free Resend allowance alongside invitati
 ### Workspace profile
 
 Open **My profile** to save your display name, display role and decision-notification
-email. The starting identity is **Mr R Inglis (Researcher Access Role)** and can be
+email. The starting identity is **Researcher (Researcher Access Role)**, or the name in
+`ENVISION_RESEARCHER_NAME` if set, and can be
 changed. These settings are stored separately from questionnaires, so switching or
 importing questionnaires does not reset them. Profile saves use revision checks to
 avoid overwriting another device's changes.
@@ -169,3 +218,8 @@ their frozen original message for safe retries.
 - **Statistical export** (Interviews tab): data CSV, SPSS syntax, R script, data dictionary.
 
 SPSS and R scripts are generated but were not executed in the build environment. Check them against a small data file before relying on them.
+
+## Licence
+
+Released under the [MIT Licence](LICENSE). Bricolage Grotesque is bundled under the SIL Open Font License (`app/fonts/OFL.txt`).
+The CDE Platforms Group name and logo (`public/assets/cde-brand.png`) are not covered by the MIT Licence; they are kept only for the original deployment and are not used unless configured.

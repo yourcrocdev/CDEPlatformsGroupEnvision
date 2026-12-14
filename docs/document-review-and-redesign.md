@@ -2,7 +2,7 @@
 
 ## Product direction
 
-This is a researcher-facing document workflow inside the existing CDE Envision workspace, not a separate generic SaaS dashboard. Keep the CDE Platforms Group identity: existing brand mark, green identity colour (#008638), Bricolage Grotesque heading font, restrained neutral surfaces, and the current researcher identity/profile. Do not introduce AI-generated copy, gradient-heavy cards, decorative metrics, chatbot affordances, or generic AI workspace styling.
+This is a researcher-facing document workflow inside the existing Envision workspace, not a separate generic SaaS dashboard. Keep the CDE Platforms Group identity: existing brand mark, green identity colour (#008638), Bricolage Grotesque heading font, restrained neutral surfaces, and the current researcher identity/profile. Do not introduce AI-generated copy, gradient-heavy cards, decorative metrics, chatbot affordances, or generic AI workspace styling.
 
 ## Feature scope
 
