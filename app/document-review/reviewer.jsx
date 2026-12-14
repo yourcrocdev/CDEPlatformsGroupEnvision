@@ -1,5 +1,6 @@
 'use client';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import { brand as siteBrand } from '../../epq-survey-studio/src/brand.js';
 const KINDS=[['comment','Comment'],['replace','Replace text'],['insert','Insert after the passage'],['delete','Delete the passage']];
 const LABEL={comment:'Comment',replace:'Replace',insert:'Insert after',delete:'Delete'};
 const STATUS={open:'Open',accepted:'Accepted',rejected:'Declined',resolved:'Resolved',applied:'Applied','needs-reanchor':'Needs attention',pending:'Awaiting review',stale:'Out of date'};
@@ -59,13 +60,13 @@ export default function DocumentReviewer(){
    const url=URL.createObjectURL(await response.blob()),link=window.document.createElement('a');link.href=url;link.download=(doc.title||'document').replace(/\.docx$/i,'')+'-review.docx';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }catch(e){setError(e.message);}finally{setBusy(false);}
  }
- const brand=<header className="document-review-brand"><img src="/assets/cde-brand.png" alt="CDE Platforms Group"/><span>Document review</span></header>;
+ const brand=<header className="document-review-brand"><img src={siteBrand.logo} alt={siteBrand.logoAlt}/><span>Document review</span></header>;
  if(!doc)return <main className="document-review-page">{brand}<section className="panel">{error||'Loading document review…'}</section></main>;
  const edit=doc.mode==='edit',byParagraph=id=>doc.comments.filter(c=>c.paragraphId===id);
  const needsReplacement=kind==='replace'||kind==='insert';
  const canSubmit=!busy&&selection&&(kind==='comment'?comment.trim():kind==='delete'?true:replacement.trim());
  return <main className="document-review-page">{brand}
- <section className="document-review-content"><div className="eyebrow">CDE ENVISION · SECURE REVIEW</div><h1>{doc.title}</h1>
+ <section className="document-review-content"><div className="eyebrow">{siteBrand.product.toUpperCase()} · SECURE REVIEW</div><h1>{doc.title}</h1>
  <p className="muted">{edit?'You can edit the text below and submit it as a proposed revision, and add comments on passages. ':'You can comment on passages and suggest replacements, insertions or deletions. '}The researcher's original document is never changed by your review. This link expires {when(doc.expiresAt)}.</p>
  <div className="review-toolbar"><nav className="document-tabs" aria-label="Views"><button type="button" className={tab==='text'?'active':''} onClick={()=>setTab('text')}>{edit?'Edit and comment':'Review'}</button>{doc.hasFormatted?<button type="button" className={tab==='formatted'?'active':''} onClick={()=>setTab('formatted')}>Formatted view</button>:null}<button type="button" className={tab==='mine'?'active':''} onClick={()=>setTab('mine')}>Your comments ({doc.comments.length})</button></nav><button className="button" type="button" disabled={busy} onClick={download}>Download watermarked copy</button></div>
  {tab==='formatted'?(formatted?<iframe className="document-formatted" sandbox="" title="Formatted document" srcDoc={'<!doctype html><meta charset="utf-8"><style>body{font:15px/1.6 Georgia,serif;margin:20px;color:#1f2a24}table{border-collapse:collapse}td,th{border:1px solid #ccd5ce;padding:4px 8px}img{max-width:100%}</style>'+formatted.html}/>:<p className="muted">Loading the formatted view…</p>):null}

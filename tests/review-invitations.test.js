@@ -29,7 +29,7 @@ test('email template is branded, responsive and safely personalised', () => {
   study.title = '<img src=x onerror=alert(1)>';
   study.ui = { inviteSubject: 'Review {study}', inviteHeading: 'Custom invitation', inviteButton: 'Open your review', inviteAccent: '#123456', inviteBody: 'Hello {reviewer}\nStudy: {study}', inviteFooter: 'My footer' };
   const email = invitationEmail(study, { origin: 'https://envision.example.com', token: 'a'.repeat(64), expiresAt: 1900000000000, access: 'email', reviewer: '<script>name</script>' });
-  assert.ok(email.html.includes('src="https://envision.example.com/assets/cde-brand.png"'));
+  assert.ok(email.html.includes('src="https://envision.example.com/assets/envision-logo.png"'));
   assert.ok(email.html.includes('img-src https://envision.example.com'));
   assert.ok(email.html.includes('Custom invitation')); assert.ok(email.html.includes('Open your review'));
   assert.ok(email.html.includes('#123456')); assert.ok(email.html.includes('width="640"'));

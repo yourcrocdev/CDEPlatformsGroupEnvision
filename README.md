@@ -1,6 +1,55 @@
-# CDE Survey Workspace
+# Envision
 
-A private questionnaire editor and interviewer-led / self-completion survey demonstration.
+A survey workspace for researchers: build a questionnaire, run interviewer-led or self-completion
+interviews (including private questions handed to the participant), invite reviewers, and export
+coded data. Each researcher runs **their own copy**, so their participants' responses are stored in
+their own account and nobody else's.
+
+## Deploy your own
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fyourcrocdev%2Fcdeplatformsgroupenvision&project-name=envision&repository-name=envision&env=ENVISION_OWNER_EMAIL%2CNEXT_PUBLIC_CLERK_PUBLISHABLE_KEY%2CCLERK_SECRET_KEY&envDescription=Your%20owner%20email%20%28the%20only%20account%20allowed%20in%29%20and%20your%20Clerk%20keys.&envLink=https%3A%2F%2Fgithub.com%2Fyourcrocdev%2Fcdeplatformsgroupenvision%23deploy-your-own&stores=%5B%7B%22type%22%3A%22blob%22%2C%22access%22%3A%22private%22%7D%5D)
+
+You need free accounts with [GitHub](https://github.com), [Vercel](https://vercel.com) and
+[Clerk](https://clerk.com). Setup takes about 15 minutes.
+
+1. **Create a Clerk application** for sign-in. Copy its publishable key and secret key. In Clerk,
+   turn off public sign-up, then add yourself as a user with a verified email address. Envision
+   never shows a sign-up page, and only that one email can open the workspace.
+2. **Click Deploy with Vercel.** Vercel copies this repository into your GitHub account, creates a
+   private Blob store for your questionnaires and responses, and asks for three values:
+   - `ENVISION_OWNER_EMAIL`: the verified email you added in Clerk.
+   - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`: from step 1.
+3. **Open your new site and sign in.** If you see "Workspace locked", one of the three values is
+   missing; add it under the project's Settings → Environment Variables and redeploy.
+4. **Optional extras:**
+   - Reviewer invitation and decision emails: add Resend, see [sender DNS setup](docs/resend-dns.md).
+   - Importing responses from Tally: add `TALLY_API_KEY`.
+   - Your own name, organisation and logo: see [Branding](#branding).
+
+Every variable is listed in [`.env.example`](.env.example). Your copy does not update itself: to get
+later improvements, pull changes from this repository into yours.
+
+**Your data, your responsibility.** Responses are stored in your own Vercel Blob store. You are
+the data controller for your study: get the ethical approval and consent your research needs, and
+follow your institution's data-protection rules.
+
+## Branding
+
+Envision is neutral by default. To use your own identity, set these optional variables and
+redeploy (they are built into the pages, so a redeploy is needed after changing them):
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `NEXT_PUBLIC_ENVISION_ORG_NAME` | none | Organisation name in emails, PDFs and page titles |
+| `NEXT_PUBLIC_ENVISION_TAGLINE` | none | Shown after the organisation name |
+| `NEXT_PUBLIC_ENVISION_PRODUCT_NAME` | `Envision` | Product name |
+| `NEXT_PUBLIC_ENVISION_LOGO_PATH` | `/assets/envision-logo.png` | PNG logo, 500×40, as a site path or https URL |
+| `NEXT_PUBLIC_ENVISION_SYNC_NAME` | `the cloud` | Save location in buttons and status messages |
+| `ENVISION_RESEARCHER_NAME` | `Researcher` | Starting name before you save **My profile** |
+
+Email wording, colours and the copyright line can also be edited inside the app under
+**Appearance** and **Email branding**.
+
 
 ## Authentication
 
@@ -115,7 +164,7 @@ and preview either outcome. The workspace logo and existing invitation palette a
 reused. The invitation template and questionnaire wording are not reset. Text labels
 and template fields are also available under Appearance. Supported placeholders:
 `{study}`, `{version}`, `{reviewer}`, `{decision}`, `{comment}`, `{submitted}`.
-Save to CDESync before expecting template edits to appear in outgoing notifications.
+Save the questionnaire to the cloud before expecting template edits to appear in outgoing notifications.
 
 Feedback is saved before email delivery is attempted. An email outage leaves the
 review intact and shows its pending status in the owner feedback list, where **Retry
@@ -173,3 +222,4 @@ SPSS and R scripts are generated but were not executed in the build environment.
 ## Licence
 
 Released under the [MIT Licence](LICENSE). Bricolage Grotesque is bundled under the SIL Open Font License (`app/fonts/OFL.txt`).
+The CDE Platforms Group name and logo (`public/assets/cde-brand.png`) are not covered by the MIT Licence; they are kept only for the original deployment and are not used unless configured.

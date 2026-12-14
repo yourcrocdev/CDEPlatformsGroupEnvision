@@ -1,7 +1,7 @@
 import { ownerId, json, apiError, readJSON } from '../../../../lib/api.js';
 import { documentIO as io } from '../../../../lib/document-io.js';
 import { documentId } from '../../../../lib/document-review.js';
-import { validateWatermarkConfig, documentWatermarkFooter } from '../../../../lib/document-watermark.js';
+import { validateWatermarkConfig, documentWatermarkFooter, DEFAULT_DOCUMENT_WATERMARK } from '../../../../lib/document-watermark.js';
 import { revokeDocumentInvitation, resendDocumentInvitation, invitationView } from '../../../../lib/document-review-invitations.js';
 import { updateRecord, paths, currentVersion, acceptProposal, rejectProposal, decideAnnotation, replyToAnnotation, publishSuggestions, compareVersions, compareProposal, addActivity, syncIndex } from '../../../../lib/document-service.js';
 import { Resend } from 'resend';
@@ -20,7 +20,7 @@ const summary=record=>{
     versions:record.versions.map(({paragraphs,blobPath,renderPath,...v})=>({...v,paragraphCount:paragraphs.length,hasFormatted:Boolean(renderPath)})),
     paragraphs:version.paragraphs,comments:record.comments??[],
     proposals:(record.proposals??[]).map(({paragraphs,...p})=>({...p,status:p.status??'pending',stale:p.baseVersion!==record.currentVersion,changedParagraphs:paragraphs.filter(x=>base.has(x.id)&&base.get(x.id)!==x.text).length})),
-    watermark:record.watermark??{enabled:true,template:'CDESYNC-SHARED-({DATETIME})-{ROLE}'},watermarkPreview:documentWatermarkFooter(record.watermark,{role:'RESEARCHER',documentTitle:record.filename}),
+    watermark:record.watermark??{enabled:true,template:DEFAULT_DOCUMENT_WATERMARK},watermarkPreview:documentWatermarkFooter(record.watermark,{role:'RESEARCHER',documentTitle:record.filename}),
     invitations:(record.invitations??[]).map(i=>invitationView(i)),activity:(record.activity??[]).slice(-100).reverse()
   };
 };

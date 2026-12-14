@@ -1,4 +1,5 @@
-export const submitted = time => 'Submitted to CDESync - '+new Date(time).toLocaleString('en-GB');
+import { brand as siteBrand } from './brand.js';
+export const submitted = time => `Submitted to ${siteBrand.sync} - `+new Date(time).toLocaleString('en-GB');
 export class InterviewOutbox {
   constructor(storage, owner, send) {this.storage=storage;this.key='cde-sync-outbox:'+owner;this.send=send;this.queue=Promise.resolve();}
   pending(){const value=JSON.parse(this.storage.getItem(this.key)||'[]');if(!Array.isArray(value))throw new Error('Device queue could not be read.');return value;}

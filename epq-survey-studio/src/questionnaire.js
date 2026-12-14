@@ -8,8 +8,8 @@ export const SPECIAL_CODES = {
 export const initialStudy = {
   version: "0.1.0",
   id: "societal-taboos-epq",
-  title: "Societal Taboos EPQ",
-  description: "Prototype research questionnaire for studying sensitive and taboo topics.",
+  title: "Example questionnaire",
+  description: "A short example to edit or replace. It shows consent, private questions and refusal options.",
   sections: [
     {
       id: "consent",

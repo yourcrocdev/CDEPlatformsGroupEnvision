@@ -31,7 +31,7 @@ test('decision templates use separate approved and changes-requested copy, logo 
   const approved=reviewDecisionEmail(study,{origin:'https://envision.example.com',review:{...review,submittedAt:'2026-11-13T10:00:00Z'}});
   const changes=reviewDecisionEmail(study,{origin:'https://envision.example.com',review:{...review,decision:'changes_requested',submittedAt:'2026-11-13T10:00:00Z'}});
   assert.ok(approved.subject.startsWith('Ready:'));assert.ok(changes.subject.startsWith('Revisions:'));
-  assert.ok(approved.html.includes('/assets/cde-brand.png'));assert.ok(approved.html.includes('#123456'));
+  assert.ok(approved.html.includes('/assets/envision-logo.png'));assert.ok(approved.html.includes('#123456'));
   assert.ok(approved.html.includes('#review-feedback'));assert.ok(approved.text.includes('Keep this wording.'));
 });
 test('decision email escapes comments and rejects unsafe origins',()=>{

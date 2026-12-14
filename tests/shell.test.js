@@ -11,7 +11,7 @@ test('every tab belongs to a sidebar section and study tabs sit under Questionna
 test('sidebar and sub-menus mark the current page and escape names', () => {
   const html = sidebarMarkup({ tab: 'wording', t }), head = headerMarkup({ person: '<b>Ann</b>', productName: 'Envision & Co', signOut: '<button>Sign out</button>' });
   assert.match(html, /data-tab="library" class="nav-link active" aria-current="page"/); assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1);
-  assert.doesNotMatch(head, /<b>Ann/); assert.match(head, /Envision &amp; Co/); assert.match(head, /cde-brand\.png/); assert.match(head, /Sign out/);
+  assert.doesNotMatch(head, /<b>Ann/); assert.match(head, /Envision &amp; Co/); assert.match(head, /envision-logo\.png/); assert.match(head, /Sign out/);
   for (const tab of ['home', 'library', 'interviews', 'coding', 'documents', 'profile']) assert.match(html, new RegExp(`data-tab="${tab}"`));
   const tabs = studyTabsMarkup({ tab: 'checks', t }); assert.equal((tabs.match(/data-tab=/g) ?? []).length, STUDY_TABS.length); assert.match(tabs, /data-tab="checks" class="active"/);
   assert.match(interviewTabsMarkup('tally'), /data-interview-tab="tally" class="active"/);

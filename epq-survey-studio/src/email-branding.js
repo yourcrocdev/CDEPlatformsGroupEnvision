@@ -1,10 +1,11 @@
+import { brand as siteBrand } from './brand.js';
 // Global email branding. Shared by the workspace (editing and preview) and the
 // server (outgoing email). Saved branding overrides the per-questionnaire brand,
 // product and colour fields; with nothing saved, existing templates are unchanged.
 export const defaultBranding = Object.freeze({
-  brand: 'CDE Platforms Group', product: 'Envision',
+  brand: siteBrand.owner, product: siteBrand.org ? siteBrand.product : '',
   accent: '#008638', dark: '#123c2c', canvas: '#eef4ef', card: '#ffffff', ink: '#273c31',
-  copyright: '© {year} CDE Platforms Group. All rights reserved.'
+  copyright: siteBrand.copyright
 });
 export const brandingColourKeys = ['accent', 'dark', 'canvas', 'card', 'ink'];
 const fail = code => Object.assign(new Error(code), { code, status: 400 });

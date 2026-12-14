@@ -1,9 +1,10 @@
 import {escapeReview as escape} from './questionnaire-review-tools.js';
+import { brand as siteBrand } from './brand.js';
 
 // Table layout and inline styles work in email clients as well as the dashboard preview.
 export function emailLayout({origin,title,preheader,brand,product,identity,body,footer,copyright,disclaimer,palette}) {
   const {accent,canvas,card,ink}=palette;
-  const logo=escape(new URL('/assets/cde-brand.png',origin).href);
+  const logo=escape(new URL(siteBrand.logo,origin).href);
   const lines=value=>escape(value??'').replaceAll('\n','<br>');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src ${escape(origin)}"><title>${escape(title)}</title></head>

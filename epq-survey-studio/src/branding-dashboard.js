@@ -25,8 +25,8 @@ export function brandingDashboard({ render }) {
 <p class="muted small">Applies to every email sent from Envision: questionnaire invitations, review decisions and document invitations. Saved values replace the brand name, product name, colours and copyright in each email template. Subjects, headings, messages, footers and disclaimers stay editable per email.</p>
 <div class="form-grid"><label>Brand name<input data-branding-field="brand" value="${esc(draft.brand)}" maxlength="80" ${lock}></label><label>Product name (optional)<input data-branding-field="product" value="${esc(draft.product)}" maxlength="80" ${lock}></label></div>
 <div class="branding-colours">${colours}</div>
-<label>Copyright line<textarea data-branding-field="copyright" rows="2" maxlength="300" ${lock}>${esc(draft.copyright)}</textarea></label><p class="muted small">Use <code>{year}</code> for the current year. The logo is the existing CDE logo.</p>
-<div class="review-controls"><button class="button primary" data-branding-action="save" ${lock}>Save branding</button><button class="button" data-branding-action="reset" ${lock}>Restore CDE defaults</button><button class="button" data-branding-action="reload" ${lock}>Reload saved</button></div>
+<label>Copyright line<textarea data-branding-field="copyright" rows="2" maxlength="300" ${lock}>${esc(draft.copyright)}</textarea></label><p class="muted small">Use <code>{year}</code> for the current year. The logo is set by the deployment.</p>
+<div class="review-controls"><button class="button primary" data-branding-action="save" ${lock}>Save branding</button><button class="button" data-branding-action="reset" ${lock}>Restore defaults</button><button class="button" data-branding-action="reload" ${lock}>Reload saved</button></div>
 <p role="status">${busy ? 'Working…' : esc(message || (saved ? '' : 'Not saved yet. Emails use the wording and colours set on each template.'))}</p>
 <h3>Preview</h3><iframe class="branding-preview" title="Email branding preview" sandbox="" srcdoc="${esc(previewHtml())}"></iframe></section>`;
   }

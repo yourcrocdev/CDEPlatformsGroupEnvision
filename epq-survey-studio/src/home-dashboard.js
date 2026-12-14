@@ -1,3 +1,4 @@
+import { brand as siteBrand } from './brand.js';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -20,7 +21,7 @@ export function homeDashboard({ getStudy, getDraftCount, getPendingCount, go }) 
     const items = [];
     const drafts = getDraftCount(), pending = getPendingCount();
     if (drafts) items.push({ action: 'interviews', text: `${plural(drafts, 'unfinished interview', 'unfinished interviews')} to continue`, cta: 'Continue' });
-    if (pending) items.push({ action: 'interviews', text: `${plural(pending, 'finished interview', 'finished interviews')} waiting to be saved to CDESync`, cta: 'Save now' });
+    if (pending) items.push({ action: 'interviews', text: `${plural(pending, 'finished interview', 'finished interviews')} waiting to be saved to ${siteBrand.sync}`, cta: 'Save now' });
     for (const d of state.documents ?? []) if (/suggest|submitted|review/i.test(d.reviewStatus ?? '') && !/not shared/i.test(d.reviewStatus)) items.push({ action: 'documents', text: `${d.title}: ${d.reviewStatus}`, cta: 'Open' });
     for (const c of state.tally ?? []) if (c.lastError) items.push({ action: 'interviews-tally', text: `Tally connection “${c.name}” reported a problem`, cta: 'Check' });
     return items;
