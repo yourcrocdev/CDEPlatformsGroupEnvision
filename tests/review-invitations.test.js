@@ -5,7 +5,7 @@ import { initialStudy } from '../epq-survey-studio/src/questionnaire.js';
 import { manageReview } from '../lib/questionnaire-reviews.js';
 import { senderAddress, invitationStatus, sendReviewInvitation } from '../lib/review-invitations.js';
 
-const env = { RESEND_API_KEY: 'fixture-key-never-used-on-network', RESEND_EMAIL_DOMAIN: 'envision-prod.cdeplatformsgroup.com' };
+const env = { RESEND_API_KEY: 'fixture-key-never-used-on-network', RESEND_EMAIL_DOMAIN: 'envision.example.com' };
 const id = 'c1a9a628-4f96-4e82-a776-123456789abc';
 async function fixture(access = 'link') {
   let sequence = 0;
@@ -20,7 +20,7 @@ async function fixture(access = 'link') {
   const { link } = await manageReview(read, write, 'owner', { action: 'create', studyId: study.id, revision: 'workspace', access, email: 'reviewer@example.com', days: 7 }, { authAvailable: true });
   const calls = [], client = { domains: { list: async () => ({ data: { data: [{ name: env.RESEND_EMAIL_DOMAIN, status: 'verified' }] } }) }, emails: { send: async (payload, options) => { calls.push({ payload, options }); return { data: { id: 'provider-fixture-id' } }; } } };
   const body = { id, studyId: study.id, revision: 'workspace', token: link.token, to: 'reviewer@example.com', name: 'Reviewer' };
-  const send = (overrides = {}) => sendReviewInvitation(read, write, client, 'owner', { ...body, ...overrides }, 'https://envision-prod.cdeplatformsgroup.com', env);
+  const send = (overrides = {}) => sendReviewInvitation(read, write, client, 'owner', { ...body, ...overrides }, 'https://envision.example.com', env);
   return { data, read, write, study, link, body, calls, client, send };
 }
 
@@ -28,13 +28,13 @@ test('email template is branded, responsive and safely personalised', () => {
   const study = structuredClone(initialStudy);
   study.title = '<img src=x onerror=alert(1)>';
   study.ui = { inviteSubject: 'Review {study}', inviteHeading: 'Custom invitation', inviteButton: 'Open your review', inviteAccent: '#123456', inviteBody: 'Hello {reviewer}\nStudy: {study}', inviteFooter: 'My footer' };
-  const email = invitationEmail(study, { origin: 'https://envision-prod.cdeplatformsgroup.com', token: 'a'.repeat(64), expiresAt: 1900000000000, access: 'email', reviewer: '<script>name</script>' });
-  assert.ok(email.html.includes('src="https://envision-prod.cdeplatformsgroup.com/assets/cde-brand.png"'));
-  assert.ok(email.html.includes('img-src https://envision-prod.cdeplatformsgroup.com'));
+  const email = invitationEmail(study, { origin: 'https://envision.example.com', token: 'a'.repeat(64), expiresAt: 1900000000000, access: 'email', reviewer: '<script>name</script>' });
+  assert.ok(email.html.includes('src="https://envision.example.com/assets/cde-brand.png"'));
+  assert.ok(email.html.includes('img-src https://envision.example.com'));
   assert.ok(email.html.includes('Custom invitation')); assert.ok(email.html.includes('Open your review'));
   assert.ok(email.html.includes('#123456')); assert.ok(email.html.includes('width="640"'));
   assert.ok(email.html.includes('&lt;img')); assert.ok(!email.html.includes('<script>'));
-  assert.ok(email.html.includes('https://envision-prod.cdeplatformsgroup.com/review#token='));
+  assert.ok(email.html.includes('https://envision.example.com/review#token='));
   assert.ok(email.text.includes('My footer')); assert.ok(email.html.includes('Sign in with the verified email'));
   assert.throws(() => invitationEmail(study, { origin: 'javascript:alert(1)', token: 'a'.repeat(64), expiresAt: 1900000000000 }));
 });
@@ -43,7 +43,7 @@ test('CSS colours reject injected markup, and subject headers cannot contain new
   assert.ok(!email.html.includes('position:fixed')); assert.ok(!email.subject.includes('\n')); assert.ok(!email.subject.includes('\r'));
 });
 test('sender is emails@ the provisioned domain; status must be verified', async () => {
-  assert.equal(senderAddress(env), 'emails@envision-prod.cdeplatformsgroup.com');
+  assert.equal(senderAddress(env), 'emails@envision.example.com');
   assert.throws(() => senderAddress({}));
   assert.throws(() => senderAddress({ ...env, RESEND_EMAIL_DOMAIN: 'evil\r\nFrom: x' }));
   const pending = await invitationStatus({ domains: { list: async () => ({ data: { data: [{ name: env.RESEND_EMAIL_DOMAIN, status: 'not_started' }] } }) } }, env);

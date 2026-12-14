@@ -4,13 +4,13 @@ A private questionnaire editor and interviewer-led / self-completion survey demo
 
 ## Authentication
 
-The hosted app uses Clerk with a server-side owner check. Only a signed-in account with the verified email `ryan@cdeplatforms.com` is allowed into the workspace. Sign-up UI is disabled. Provision the owner in Clerk before first sign-in. Other signed-in users go to the access-denied page. Missing Clerk configuration leaves the workspace locked.
+The hosted app uses Clerk with a server-side owner check. Only a signed-in account whose verified email matches `ENVISION_OWNER_EMAIL` is allowed into the workspace. Sign-up UI is disabled. Provision the owner in Clerk before first sign-in. Other signed-in users go to the access-denied page. Missing Clerk keys or a missing `ENVISION_OWNER_EMAIL` leaves the workspace locked.
 
-Clerk must provide `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` in Vercel Production. Use the production instance configured for `envision-prod.cdeplatformsgroup.com`. Do not commit keys or put secret keys in public variables.
+Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `ENVISION_OWNER_EMAIL` in your host's production environment, using the Clerk production instance for your domain. See [`.env.example`](.env.example) for every variable. Do not commit keys or put secret keys in public variables.
 
 ## Run locally
 
-From the repository root: `npm ci`, then `npm run dev`. Configure development Clerk keys in an untracked `.env.local`; without keys the workspace stays locked. The server listens at http://127.0.0.1:8010/.
+From the repository root: `npm ci`, then `npm run dev`. Copy `.env.example` to an untracked `.env.local` and fill in development Clerk keys and your owner email; without keys the workspace stays locked. The server listens at http://127.0.0.1:8010/.
 
 `npm run build` runs the regression suite and creates the Next.js production build. `npm start` serves that build. `npm test` runs the tests independently.
 
@@ -18,7 +18,7 @@ The original static `epq-survey-studio/server.js` and build script are retained 
 
 ## Deployment and storage
 
-Project: `cde-envision` on the existing Vercel Hobby account. Root directory is the repository root. Use the Next.js framework preset and the committed `vercel.json`.
+Deploy to Vercel (the Hobby plan is enough). Root directory is the repository root. Use the Next.js framework preset and the committed `vercel.json`.
 
 Questionnaire drafts remain in this browser’s local storage and do not sync across devices or domains. Export a JSON backup from the old host and import it on the custom domain to move a questionnaire. Clerk adds access control, not cloud draft or response storage. Interview responses are still discarded on completion.
 
@@ -36,7 +36,7 @@ Completed interviews are stored under anonymous UUIDs with the original study sn
 
 The Interviews archive supports paginated listing and private JSON/CSV downloads. CSV exports retain distinct refusal, missing and not-applicable codes and neutralise spreadsheet formula prefixes. Bricolage Grotesque is bundled under its SIL Open Font License. The new top navigation groups questionnaire settings and file actions separately.
 
-The store is connected to the existing Hobby project; no paid plan was enabled. Cloud operations remain subject to the provider's Hobby quotas.
+Connect a private Vercel Blob store to the project, which provides `BLOB_READ_WRITE_TOKEN`. Cloud operations are subject to your plan's quotas.
 
 ## Test questionnaire and reviewer invitations
 
@@ -78,8 +78,7 @@ plain-text alternative accompanies the responsive table-based HTML email.
 
 Invitations use the provisioned **Resend Free** resource in EU West. The project
 receives server-only `RESEND_API_KEY` and `RESEND_EMAIL_DOMAIN` from the integration.
-The sender is `emails@` plus that domain; currently
-`emails@envision-prod.cdeplatformsgroup.com`. See [sender DNS setup](docs/resend-dns.md).
+The sender is `emails@` plus that domain. See [sender DNS setup](docs/resend-dns.md).
 The owner enters the recipient and explicitly clicks Send invitation email. No email
 is sent by creating a link or editing the template. Restricted-link invitations must
 go to the same approved email. Sending requires a verified sender domain on both
@@ -106,7 +105,7 @@ release. Production remains unchanged until this branch is merged/deployed.
 ### Review decision emails
 
 New external review submissions send an outcome notification to the verified workspace
-owner notification address configured in **My profile** (initially `ryan@cdeplatforms.com`). The current
+owner notification address configured in **My profile** (initially `ENVISION_OWNER_EMAIL`). The current
 review outcomes are **Approved** and **Changes requested**. Public requests cannot
 choose or change the recipient. Test answers and interview responses are excluded.
 
@@ -132,7 +131,8 @@ Decision notifications use the existing Free Resend allowance alongside invitati
 ### Workspace profile
 
 Open **My profile** to save your display name, display role and decision-notification
-email. The starting identity is **Mr R Inglis (Researcher Access Role)** and can be
+email. The starting identity is **Researcher (Researcher Access Role)**, or the name in
+`ENVISION_RESEARCHER_NAME` if set, and can be
 changed. These settings are stored separately from questionnaires, so switching or
 importing questionnaires does not reset them. Profile saves use revision checks to
 avoid overwriting another device's changes.
@@ -169,3 +169,7 @@ their frozen original message for safe retries.
 - **Statistical export** (Interviews tab): data CSV, SPSS syntax, R script, data dictionary.
 
 SPSS and R scripts are generated but were not executed in the build environment. Check them against a small data file before relying on them.
+
+## Licence
+
+Released under the [MIT Licence](LICENSE). Bricolage Grotesque is bundled under the SIL Open Font License (`app/fonts/OFL.txt`).

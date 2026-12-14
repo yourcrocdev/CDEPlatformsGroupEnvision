@@ -5,3 +5,4 @@ epq-survey-studio/dist/
 .next/
 .env*
 .vercel/
+!.env.example

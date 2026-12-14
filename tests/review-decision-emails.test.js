@@ -4,9 +4,10 @@ import { initialStudy } from '../epq-survey-studio/src/questionnaire.js';
 import { reviewDecisionEmail } from '../epq-survey-studio/src/review-decision-email.js';
 import { manageReview, reviewerRequest } from '../lib/questionnaire-reviews.js';
 import { notifyReviewDecision, decisionEventKey, decisionDeliveryStatus } from '../lib/review-decision-notifications.js';
-import { OWNER_EMAIL } from '../lib/owner.js';
+const OWNER_EMAIL = 'owner@example.com';
+process.env.ENVISION_OWNER_EMAIL = OWNER_EMAIL;
 
-const env={RESEND_API_KEY:'fixture-not-used-on-network',RESEND_EMAIL_DOMAIN:'envision-prod.cdeplatformsgroup.com'};
+const env={RESEND_API_KEY:'fixture-not-used-on-network',RESEND_EMAIL_DOMAIN:'envision.example.com'};
 const review={id:'c1a9a628-4f96-4e82-a776-123456789abc',name:'External reviewer',decision:'approved',comment:'Clear and ready.',questions:{CONSENT01:'Keep this wording.'}};
 async function fixture(ui={}) {
   const data=new Map();let sequence=0;
@@ -20,15 +21,15 @@ async function fixture(ui={}) {
   const {link}=await manageReview(read,write,'owner',{action:'create',studyId:study.id,revision:'workspace',access:'link',days:7});
   const calls=[];
   const client={domains:{list:async()=>({data:{data:[{name:env.RESEND_EMAIL_DOMAIN,status:'verified'}]}})},emails:{send:async(payload,options)=>{calls.push({payload,options});return {data:{id:'fixture-mail-id'}};}}};
-  const onDecision=event=>notifyReviewDecision(read,write,client,{...event,origin:'https://envision-prod.cdeplatformsgroup.com'},env);
+  const onDecision=event=>notifyReviewDecision(read,write,client,{...event,origin:'https://envision.example.com'},env);
   const submit=(changes={})=>reviewerRequest(read,write,{...review,...changes,action:'submit',token:link.token},async()=>null,{onDecision});
   return {data,read,write,study,link,client,calls,onDecision,submit};
 }
 
 test('decision templates use separate approved and changes-requested copy, logo and current colours',()=>{
   const study={...structuredClone(initialStudy),ui:{decisionSubjectApproved:'Ready: {study}',decisionSubjectChanges:'Revisions: {study}',decisionBody:'{reviewer}: {decision}\n{comment}',inviteAccent:'#123456'}};
-  const approved=reviewDecisionEmail(study,{origin:'https://envision-prod.cdeplatformsgroup.com',review:{...review,submittedAt:'2026-11-13T10:00:00Z'}});
-  const changes=reviewDecisionEmail(study,{origin:'https://envision-prod.cdeplatformsgroup.com',review:{...review,decision:'changes_requested',submittedAt:'2026-11-13T10:00:00Z'}});
+  const approved=reviewDecisionEmail(study,{origin:'https://envision.example.com',review:{...review,submittedAt:'2026-11-13T10:00:00Z'}});
+  const changes=reviewDecisionEmail(study,{origin:'https://envision.example.com',review:{...review,decision:'changes_requested',submittedAt:'2026-11-13T10:00:00Z'}});
   assert.ok(approved.subject.startsWith('Ready:'));assert.ok(changes.subject.startsWith('Revisions:'));
   assert.ok(approved.html.includes('/assets/cde-brand.png'));assert.ok(approved.html.includes('#123456'));
   assert.ok(approved.html.includes('#review-feedback'));assert.ok(approved.text.includes('Keep this wording.'));
